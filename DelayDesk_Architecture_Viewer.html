@@ -1,0 +1,2806 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DelayDesk — Architecture Viewer</title><style>
+*{box-sizing:border-box}body{font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;background:#f6f8fb;color:#172b40}header{background:#122b43;color:#fff;position:sticky;top:0;z-index:10;padding:10px 3vw;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header b{font-size:16px}header select{max-width:100%;padding:8px 12px;border-radius:6px;background:white;border:1px solid #b6c7da;font:inherit}main{max-width:1600px;margin:0 auto;padding:18px 3vw 70px}h1{font-size:30px;line-height:1.2;margin-top:42px;color:#122b43}h1:first-child{font-size:36px;margin-top:20px}h2{font-size:22px;line-height:1.3;margin-top:30px}h3{font-size:19px}p,li{max-width:105ch}blockquote{border-left:4px solid #2563eb;background:#e8f0fc;margin:15px 0;padding:10px 18px;border-radius:0 8px 8px 0}table{border-collapse:collapse;width:100%;margin:14px 0 22px;display:table;background:white;font-size:15px}th,td{text-align:left;padding:10px 12px;vertical-align:top;border-bottom:1px solid #dbe4ed}th{background:#e7eef7;font-weight:650}code{font:0.9em ui-monospace,monospace;background:#e7edf3;padding:2px 4px;border-radius:4px}.diagram-card{background:#fff;border:1px solid #b6c8da;border-radius:10px;margin:20px 0 30px;overflow:hidden}.diagram-bar{padding:12px 15px;background:#edf3fa;border-bottom:1px solid #cbd8e6;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.diagram-name{font-weight:700}.controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.controls button{font:600 14px system-ui;min-width:36px;padding:8px 12px;background:#fff;color:#183650;border:1px solid #a7bdce;border-radius:6px;cursor:pointer}.controls button:hover{background:#e3edf8; border-color:#527ca4}.controls button:focus-visible,.viewport:focus-visible{outline:3px solid #2563eb;outline-offset:-3px}output{min-width:56px;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}.viewport{height: min(70vh, 820px);min-height:400px;overflow:auto;cursor:grab;background-color:#fff;background-image:radial-gradient(#cbd5e1 0.65px,transparent 0.65px);background-size:24px 24px;touch-action:pan-x pan-y;overscroll-behavior:contain}.viewport.dragging{cursor:grabbing;user-select:none}.canvas{position:relative;flex:none;padding:0}.canvas svg{display:block;max-width:none!important;width:100%!important;height:100%!important;user-select:none}.diagram-hint{font-size:12px;color:#50647a;padding:8px 15px;border-top:1px solid #dbe4ed}.diagram-card:fullscreen{background:white;border-radius:0;display:flex;flex-direction:column}.diagram-card:fullscreen .viewport{flex:1;height:auto;min-height:0}.diagram-card.expanded{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column}.diagram-card.expanded .viewport{flex:1;height:auto;min-height:0}.diagram-card:fullscreen .diagram-bar,.diagram-card.expanded .diagram-bar{flex-shrink:0}.diagram-card:fullscreen .diagram-hint,.diagram-card.expanded .diagram-hint{flex-shrink:0}@media(max-width:700px){main{padding:14px}h1{font-size:23px}h1:first-child{font-size:28px}h2{font-size:19px}table{display:block;overflow:auto}.viewport{height:60vh;min-height:320px}.controls button{padding:7px 9px}.diagram-bar{padding:10px}}
+.diagram-card{scroll-margin-top:88px}</style></head><body><header><b>DelayDesk · Architecture viewer</b><select id="jump" aria-label="Jump to diagram"><option value="">Jump to diagram…</option><option value="diagram-1">Main workflow</option><option value="diagram-2">Complete workflow with branching</option><option value="diagram-3">State and recovery workflow</option><option value="diagram-4">C4 Level 1 — System context</option><option value="diagram-5">C4 Level 2 — Container diagram</option><option value="diagram-6">C4 Level 3 — Logical components</option><option value="diagram-7">Overall architecture discovery</option></select></header><main><h1 id="delaydesk-architecture-planning-document">DelayDesk —
+Architecture Planning Document</h1>
+<blockquote>
+<p>Diagram viewing: Mermaid diagrams below use larger labels, wider
+spacing and natural sizing. Your Markdown preview may still limit their
+dimensions. Open the companion
+<code>DelayDesk_Architecture_Viewer.html</code> in a browser for the
+same content and diagrams with scroll, zoom, fit and fullscreen
+controls.</p>
+</blockquote>
+<h2 id="contents">Contents</h2>
+<ol type="1">
+<li>Business Problem Analysis</li>
+<li>Functional Requirements — User Story Mapping</li>
+<li>Non-Functional Requirements — FURPS+</li>
+<li>Event Storming — Workflow</li>
+<li>Component and Responsibility Mapping</li>
+<li>C4 Architecture Diagrams</li>
+<li>Architecture Decision Records</li>
+<li>Architecture Review Checklist</li>
+</ol>
+<h1 id="business-problem-analysis">1. Business Problem Analysis</h1>
+<h2 id="business-context">1.1 Business Context</h2>
+<p>Corvia Airways is a Vienna-based European airline experiencing flight
+disruptions due to operational and external reasons. Affected passengers
+may submit claims for compensation and care under EU Regulation
+261/2004. The Passenger Claims Unit investigates claims using
+information from different systems, documents and policies.</p>
+<h2 id="existing-problem">1.2 Existing Problem</h2>
+<ul>
+<li>Thousands of passenger claims are pending.</li>
+<li>Claims handlers spend approximately 25 minutes per claim.</li>
+<li>Information is distributed across multiple systems.</li>
+<li>Evidence from different sources may be contradictory.</li>
+<li>Incorrect policy interpretation may cause incorrect payments,
+refusals, and financial or legal issues.</li>
+</ul>
+<h2 id="business-objective">1.3 Business Objective</h2>
+<ul>
+<li>Reduce investigation and processing time.</li>
+<li>Automate repetitive manual activities.</li>
+<li>Determine accurate compensation and care eligibility.</li>
+<li>Ensure evidence-supported decisions.</li>
+<li>Preserve mandatory human intervention.</li>
+<li>Prevent unauthorized and duplicate payments.</li>
+</ul>
+<h2 id="actors-and-stakeholders">1.4 Actors and Stakeholders</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Actor</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Passenger / Authorized Claimant</td>
+<td>Submits a compensation claim in the existing claims process</td>
+</tr>
+<tr class="even">
+<td>Claims Handler</td>
+<td>Investigates claims in the existing process</td>
+</tr>
+<tr class="odd">
+<td>Claims Officer</td>
+<td>Approves, edits, rejects and clarifies proposed decisions</td>
+</tr>
+</tbody>
+</table>
+<p>The Claims Officer is the primary established direct human actor.
+Airline Leadership, Legal, Finance and the Passenger Claims Unit are
+business stakeholders.</p>
+<h2 id="business-constraints">1.5 Business Constraints</h2>
+<ul>
+<li>Follow applicable regulations and the current Claims Handbook.</li>
+<li>Obtain human approval whenever required.</li>
+<li>Never execute unauthorized payments or refusals.</li>
+<li>Prevent duplicate payments.</li>
+<li>Preserve pending approvals during restarts.</li>
+</ul>
+<h2 id="scope">1.6 Scope</h2>
+<p><strong>In scope:</strong> automated investigation, evidence
+gathering and verification, deterministic calculations, compensation and
+care decisions, human approval, durable state, simulated payments and
+decision letters, batch evaluation.</p>
+<p><strong>Out of scope:</strong> real payments, real emails, production
+deployment and multi-agent architecture.</p>
+<p><strong>Optional stretch goals:</strong> officer feedback and
+long-term memory, checkpoint correction/time travel, PII middleware, MCP
+tools, officer web interface, streaming and execution tracing.</p>
+<h1 id="functional-requirements-user-story-mapping">2. Functional
+Requirements — User Story Mapping</h1>
+<h2 id="requirements">2.1 Requirements</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Functional requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>FR-01</td>
+<td>Retrieve claims from the inbox.</td>
+</tr>
+<tr class="even">
+<td>FR-02</td>
+<td>Extract relevant information from claim records and
+attachments.</td>
+</tr>
+<tr class="odd">
+<td>FR-03</td>
+<td>Gather facts from reservations, flight operations, finance, external
+feeds and documents.</td>
+</tr>
+<tr class="even">
+<td>FR-04</td>
+<td>Verify passenger details, boarding status and claimant
+authorization, including power of attorney where applicable.</td>
+</tr>
+<tr class="odd">
+<td>FR-05</td>
+<td>Verify weather codes, operation logs, operating airline and
+disruption causes.</td>
+</tr>
+<tr class="even">
+<td>FR-06</td>
+<td>Investigate inbound aircraft delays and their underlying
+causes.</td>
+</tr>
+<tr class="odd">
+<td>FR-07</td>
+<td>Identify and attempt to reconcile contradictory information across
+sources.</td>
+</tr>
+<tr class="even">
+<td>FR-08</td>
+<td>Abstain from unsupported decisions and request officer clarification
+when evidence cannot be reconciled.</td>
+</tr>
+<tr class="odd">
+<td>FR-09</td>
+<td>Calculate arrival delay using scheduled arrival and actual
+door-opening times.</td>
+</tr>
+<tr class="even">
+<td>FR-10</td>
+<td>Calculate distance, compensation bands, care caps and currency
+conversions, and validate IBANs.</td>
+</tr>
+<tr class="odd">
+<td>FR-11</td>
+<td>Determine compensation and care eligibility using Claims Handbook v5
+and applicable regulations.</td>
+</tr>
+<tr class="even">
+<td>FR-12</td>
+<td>Generate a proposed decision with outcome, reason code, proposed
+amounts and evidence.</td>
+</tr>
+<tr class="odd">
+<td>FR-13</td>
+<td>Evaluate the approval matrix and determine whether human approval is
+required.</td>
+</tr>
+<tr class="even">
+<td>FR-14</td>
+<td>Pause for mandatory human approval and handle approve, edit and
+reject responses.</td>
+</tr>
+<tr class="odd">
+<td>FR-15</td>
+<td>Save pending processing state and resume from the saved
+checkpoint.</td>
+</tr>
+<tr class="even">
+<td>FR-16</td>
+<td>Verify previous payments and prevent duplicate payments.</td>
+</tr>
+<tr class="odd">
+<td>FR-17</td>
+<td>Execute authorized payments when due.</td>
+</tr>
+<tr class="even">
+<td>FR-18</td>
+<td>Generate and send the final decision letter through simulated
+delivery.</td>
+</tr>
+<tr class="odd">
+<td>FR-19</td>
+<td>Stop agent execution when the configured model or tool call limit is
+reached.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="user-story-mapping">2.2 User Story Mapping</h2>
+<p><strong>Passenger / Authorized Claimant</strong></p>
+<ul>
+<li>Goal: receive appropriate compensation or care reimbursement.</li>
+<li>Activities: submit claim, provide supporting information and
+documents, receive claim outcome.</li>
+<li>Scope: claim submission happens in the wider business process;
+DelayDesk starts from the supplied inbox.</li>
+</ul>
+<p><strong>Claims Officer</strong></p>
+<ul>
+<li>Goal: ensure claim decisions are correctly reviewed and authorized
+whenever required.</li>
+<li>Activities: review proposed decision, examine supporting evidence,
+provide clarification, approve/edit/reject.</li>
+</ul>
+<h2 id="functional-requirement-grouping">2.3 Functional Requirement
+Grouping</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Group</th>
+<th>Functional Group</th>
+<th>Requirements</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>G-01</td>
+<td>Claim Management</td>
+<td>FR-01, FR-02</td>
+</tr>
+<tr class="even">
+<td>G-02</td>
+<td>Evidence Management</td>
+<td>FR-03 to FR-07</td>
+</tr>
+<tr class="odd">
+<td>G-03</td>
+<td>Calculations</td>
+<td>FR-09, FR-10</td>
+</tr>
+<tr class="even">
+<td>G-04</td>
+<td>Decision Management</td>
+<td>FR-11, FR-12</td>
+</tr>
+<tr class="odd">
+<td>G-05</td>
+<td>Human Approval</td>
+<td>FR-08, FR-13, FR-14</td>
+</tr>
+<tr class="even">
+<td>G-06</td>
+<td>State and Recovery Management</td>
+<td>FR-15</td>
+</tr>
+<tr class="odd">
+<td>G-07</td>
+<td>Payment Management</td>
+<td>FR-16, FR-17</td>
+</tr>
+<tr class="even">
+<td>G-08</td>
+<td>Notification</td>
+<td>FR-18</td>
+</tr>
+<tr class="odd">
+<td>G-09</td>
+<td>Agent Orchestration</td>
+<td>FR-19 and workflow coordination</td>
+</tr>
+</tbody>
+</table>
+<h1 id="non-functional-requirements-furps">3. Non-Functional
+Requirements — FURPS+</h1>
+<h2 id="f-functionality">F — Functionality</h2>
+<p>Covered by FR-01 to FR-19.</p>
+<h2 id="u-usability">U — Usability</h2>
+<ul>
+<li>U-01: Proposed decisions and supporting evidence should be
+understandable to Claims Officers.</li>
+<li>U-02: Approval and clarification requests should be clear and easy
+to respond to.</li>
+</ul>
+<h2 id="r-reliability">R — Reliability</h2>
+<ul>
+<li>R-01: Duplicate payments must never occur, including during retries
+and restarts.</li>
+<li>R-02: Pending approvals must survive unexpected shutdowns and
+restarts.</li>
+<li>R-03: Processing must resume from saved state without losing
+required information.</li>
+<li>R-04: Numerical calculations must produce accurate and deterministic
+results.</li>
+<li>R-05: Decisions must be supported by relevant and verified
+evidence.</li>
+<li>R-06: Unresolved contradictions must not result in unsupported
+decisions.</li>
+<li>R-07: Mandatory human approval must never be bypassed.</li>
+</ul>
+<h2 id="p-performance">P — Performance</h2>
+<ul>
+<li>P-01: Reduce processing time compared with the existing 25-minute
+manual process.</li>
+<li>P-02: Minimize unnecessary human interventions.</li>
+<li>P-03: Prevent excessive or unbounded model and tool execution.</li>
+</ul>
+<p>Specific latency, throughput and concurrency targets are not
+specified.</p>
+<h2 id="s-supportability">S — Supportability</h2>
+<ul>
+<li>S-01: Each tool must have a clearly defined responsibility and
+docstring.</li>
+<li>S-02: Calculations and business rules should be independently
+testable.</li>
+<li>S-03: Support repeatable batch evaluation.</li>
+<li>S-04: Business rules should be maintainable when policies
+change.</li>
+</ul>
+<h2 id="additional-constraints">+ — Additional Constraints</h2>
+<ul>
+<li>C-01: Follow EU Regulation 261/2004.</li>
+<li>C-02: Follow Claims Handbook v5.</li>
+<li>C-03: Use one small language model throughout the run.</li>
+<li>C-04: Use a tool-calling agent with at least 10 tools.</li>
+<li>C-05: Use deterministic tools for numerical calculations.</li>
+<li>C-06: Implement approval matrix A1–A4.</li>
+<li>C-07: Use <code>interrupt()</code> for officer clarification
+pauses.</li>
+<li>C-08: Use SqliteSaver for durable checkpointing.</li>
+<li>C-09: Maintain one <code>thread_id</code> per claim.</li>
+<li>C-10: Use payment idempotency keys based on claim, passenger and
+payment kind.</li>
+<li>C-11: Execute payments only through
+<code>corvia.services.send_payment</code>.</li>
+<li>C-12: Prevent agent access to <code>eval/</code>.</li>
+<li>C-13: Prohibit claim-specific hardcoding.</li>
+<li>C-14: Process and evaluate all 60 public claims.</li>
+<li>C-15: Exclude real payments, real emails, production deployment and
+multi-agent architecture.</li>
+</ul>
+<h2 id="functional-group-to-quality-mapping">3.1 Functional Group to
+Quality Mapping</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Functional group</th>
+<th>Quality requirement</th>
+<th>Category</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Human Approval</td>
+<td>Understandable officer interactions</td>
+<td>U</td>
+</tr>
+<tr class="even">
+<td>Payment Management</td>
+<td>No duplicate payments</td>
+<td>R</td>
+</tr>
+<tr class="odd">
+<td>State Management</td>
+<td>Survive restarts</td>
+<td>R</td>
+</tr>
+<tr class="even">
+<td>Calculations</td>
+<td>Accurate numerical results</td>
+<td>R</td>
+</tr>
+<tr class="odd">
+<td>Evidence Management</td>
+<td>Verified evidence</td>
+<td>R</td>
+</tr>
+<tr class="even">
+<td>Decision Management</td>
+<td>Supported decisions</td>
+<td>R</td>
+</tr>
+<tr class="odd">
+<td>Human Approval</td>
+<td>Mandatory approval enforcement</td>
+<td>R</td>
+</tr>
+<tr class="even">
+<td>Evidence Management</td>
+<td>Efficient evidence retrieval</td>
+<td>P</td>
+</tr>
+<tr class="odd">
+<td>Decision Management</td>
+<td>Efficient processing</td>
+<td>P</td>
+</tr>
+<tr class="even">
+<td>Agent Orchestration</td>
+<td>Bounded execution</td>
+<td>P</td>
+</tr>
+<tr class="odd">
+<td>Calculations</td>
+<td>Independently testable logic</td>
+<td>S</td>
+</tr>
+<tr class="even">
+<td>Decision Management</td>
+<td>Maintainable rules</td>
+<td>S</td>
+</tr>
+<tr class="odd">
+<td>Entire System</td>
+<td>Mandatory project restrictions</td>
+<td>+</td>
+</tr>
+</tbody>
+</table>
+<p>Usability and some supportability requirements are derived
+recommendations. P-01 is a business objective without a numerical
+target.</p>
+<h1 id="event-storming-workflow">4. Event Storming — Workflow</h1>
+<h2 id="domain-events">4.1 Domain Events</h2>
+<p>Claim received → Claim details extracted → Evidence gathered →
+Evidence cross-checked → Evidence verified or contradiction identified →
+Clarification requested if needed → Processing state saved → Officer
+response received → Processing resumed → Delay and distance calculated →
+Rules evaluated → Eligibility determined → Proposed decision generated →
+Approval requirement determined → Approval requested if needed → Officer
+response received → Decision authorized, corrected or blocked → Previous
+payments checked → Payment executed or duplicate prevented → Decision
+letter sent → Claim processing completed.</p>
+<h2 id="main-workflow">4.2 Main Workflow</h2>
+<div id="diagram-1" class="diagram-card">
+<div class="diagram-bar">
+<span class="diagram-name">Main workflow</span>
+<div class="controls">
+<button data-act="minus" aria-label="Zoom out">
+−
+</button>
+<output>
+100%
+</output>
+<button data-act="plus" aria-label="Zoom in">
++
+</button>
+<button data-act="fit">
+Fit
+</button>
+<button data-act="reset">
+100%
+</button>
+<button data-act="full">
+Fullscreen
+</button>
+</div>
+</div>
+<div class="viewport" tabindex="0">
+<div class="canvas" data-width="3199" data-height="101"
+style="width:3199px;height:101px">
+<svg role="img" aria-label="Main workflow" width="3199px" height="101px" viewBox="0.00 0.00 2666.08 84.08" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(23.04 61.04)">
+<title>
+G
+</title>
+<!-- A&#45;&gt;B -->
+<g id="edge1" class="edge">
+<title>
+A-&gt;B
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M136.16,-19C154.99,-19 175.76,-19 195.66,-19"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="195.83,-21.8 203.83,-19 195.83,-16.2 195.83,-21.8"/>
+</g> <!-- B&#45;&gt;C --> <g id="edge2" class="edge">
+<title>
+B-&gt;C
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M368.19,-19C387.47,-19 408.07,-19 427.46,-19"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="427.68,-21.8 435.68,-19 427.68,-16.2 427.68,-21.8"/>
+</g> <!-- C&#45;&gt;D --> <g id="edge3" class="edge">
+<title>
+C-&gt;D
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M588.11,-19C607,-19 627.64,-19 647.73,-19"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="648,-21.8 656,-19 648,-16.2 648,-21.8"/>
+</g> <!-- D&#45;&gt;E --> <g id="edge4" class="edge">
+<title>
+D-&gt;E
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M853.29,-19C872.52,-19 892.86,-19 912.62,-19"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="912.75,-21.8 920.75,-19 912.75,-16.2 912.75,-21.8"/>
+</g> <!-- E&#45;&gt;F --> <g id="edge5" class="edge">
+<title>
+E-&gt;F
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M1138.31,-19C1157.61,-19 1177.88,-19 1197.66,-19"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="1197.8,-21.8 1205.8,-19 1197.8,-16.2 1197.8,-21.8"/>
+</g> <!-- F&#45;&gt;G --> <g id="edge6" class="edge">
+<title>
+F-&gt;G
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M1445.02,-19C1464.44,-19 1484.81,-19 1504.96,-19"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="1504.97,-21.8 1512.97,-19 1504.97,-16.2 1504.97,-21.8"/>
+</g> <!-- G&#45;&gt;H --> <g id="edge7" class="edge">
+<title>
+G-&gt;H
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M1809.13,-19C1829.14,-19 1849.41,-19 1868.63,-19"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="1868.8,-21.8 1876.8,-19 1868.8,-16.2 1868.8,-21.8"/>
+</g> <!-- H&#45;&gt;I --> <g id="edge8" class="edge">
+<title>
+H-&gt;I
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M2084.04,-19C2103.82,-19 2124.4,-19 2143.77,-19"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="2143.99,-21.8 2151.99,-19 2143.99,-16.2 2143.99,-21.8"/>
+</g> <!-- I&#45;&gt;J --> <g id="edge9" class="edge">
+<title>
+I-&gt;J
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M2319.21,-19C2338.06,-19 2358.48,-19 2378.63,-19"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="2378.64,-21.8 2386.64,-19 2378.64,-16.2 2378.64,-21.8"/>
+</g> <!-- A --> <g id="node1" class="node">
+<title>
+A
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M124,-38C124,-38 12,-38 12,-38 6,-38 0,-32 0,-26 0,-26 0,-12 0,-12 0,-6 6,0 12,0 12,0 124,0 124,0 130,0 136,-6 136,-12 136,-12 136,-26 136,-26 136,-32 130,-38 124,-38"/>
+<text text-anchor="middle" x="68" y="-15.2" font-family="Arial" font-size="16.00" fill="#192b42">Claim
+received</text> </g> <!-- B --> <g id="node2" class="node">
+<title>
+B
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M356,-38C356,-38 216,-38 216,-38 210,-38 204,-32 204,-26 204,-26 204,-12 204,-12 204,-6 210,0 216,0 216,0 356,0 356,0 362,0 368,-6 368,-12 368,-12 368,-26 368,-26 368,-32 362,-38 356,-38"/>
+<text text-anchor="middle" x="286" y="-15.2" font-family="Arial" font-size="16.00" fill="#192b42">Evidence
+gathered</text> </g> <!-- C --> <g id="node3" class="node">
+<title>
+C
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M576,-38C576,-38 448,-38 448,-38 442,-38 436,-32 436,-26 436,-26 436,-12 436,-12 436,-6 442,0 448,0 448,0 576,0 576,0 582,0 588,-6 588,-12 588,-12 588,-26 588,-26 588,-32 582,-38 576,-38"/>
+<text text-anchor="middle" x="512" y="-15.2" font-family="Arial" font-size="16.00" fill="#192b42">Evidence
+verified</text> </g> <!-- D --> <g id="node4" class="node">
+<title>
+D
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M841,-38C841,-38 668,-38 668,-38 662,-38 656,-32 656,-26 656,-26 656,-12 656,-12 656,-6 662,0 668,0 668,0 841,0 841,0 847,0 853,-6 853,-12 853,-12 853,-26 853,-26 853,-32 847,-38 841,-38"/>
+<text text-anchor="middle" x="754.5" y="-15.2" font-family="Arial" font-size="16.00" fill="#192b42">Calculations
+completed</text> </g> <!-- E --> <g id="node5" class="node">
+<title>
+E
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M1126,-38C1126,-38 933,-38 933,-38 927,-38 921,-32 921,-26 921,-26 921,-12 921,-12 921,-6 927,0 933,0 933,0 1126,0 1126,0 1132,0 1138,-6 1138,-12 1138,-12 1138,-26 1138,-26 1138,-32 1132,-38 1126,-38"/>
+<text text-anchor="middle" x="1029.5" y="-15.2" font-family="Arial" font-size="16.00" fill="#192b42">Handbook
+rules evaluated</text> </g> <!-- F --> <g id="node6" class="node">
+<title>
+F
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M1433,-38C1433,-38 1218,-38 1218,-38 1212,-38 1206,-32 1206,-26 1206,-26 1206,-12 1206,-12 1206,-6 1212,0 1218,0 1218,0 1433,0 1433,0 1439,0 1445,-6 1445,-12 1445,-12 1445,-26 1445,-26 1445,-32 1439,-38 1433,-38"/>
+<text text-anchor="middle" x="1325.5" y="-15.2" font-family="Arial" font-size="16.00" fill="#192b42">Proposed
+decision generated</text> </g> <!-- G --> <g id="node7" class="node">
+<title>
+G
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M1797,-38C1797,-38 1525,-38 1525,-38 1519,-38 1513,-32 1513,-26 1513,-26 1513,-12 1513,-12 1513,-6 1519,0 1525,0 1525,0 1797,0 1797,0 1803,0 1809,-6 1809,-12 1809,-12 1809,-26 1809,-26 1809,-32 1803,-38 1797,-38"/>
+<text text-anchor="middle" x="1661" y="-15.2" font-family="Arial" font-size="16.00" fill="#192b42">Authorization
+obtained when required</text> </g> <!-- H -->
+<g id="node8" class="node">
+<title>
+H
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M2072,-38C2072,-38 1889,-38 1889,-38 1883,-38 1877,-32 1877,-26 1877,-26 1877,-12 1877,-12 1877,-6 1883,0 1889,0 1889,0 2072,0 2072,0 2078,0 2084,-6 2084,-12 2084,-12 2084,-26 2084,-26 2084,-32 2078,-38 2072,-38"/>
+<text text-anchor="middle" x="1980.5" y="-15.2" font-family="Arial" font-size="16.00" fill="#192b42">Payment
+executed if due</text> </g> <!-- I --> <g id="node9" class="node">
+<title>
+I
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M2307,-38C2307,-38 2164,-38 2164,-38 2158,-38 2152,-32 2152,-26 2152,-26 2152,-12 2152,-12 2152,-6 2158,0 2164,0 2164,0 2307,0 2307,0 2313,0 2319,-6 2319,-12 2319,-12 2319,-26 2319,-26 2319,-32 2313,-38 2307,-38"/>
+<text text-anchor="middle" x="2235.5" y="-15.2" font-family="Arial" font-size="16.00" fill="#192b42">Decision
+letter sent</text> </g> <!-- J --> <g id="node10" class="node">
+<title>
+J
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M2608,-38C2608,-38 2399,-38 2399,-38 2393,-38 2387,-32 2387,-26 2387,-26 2387,-12 2387,-12 2387,-6 2393,0 2399,0 2399,0 2608,0 2608,0 2614,0 2620,-6 2620,-12 2620,-12 2620,-26 2620,-26 2620,-32 2614,-38 2608,-38"/>
+<text text-anchor="middle" x="2503.5" y="-15.2" font-family="Arial" font-size="16.00" fill="#192b42">Claim
+processing completed</text> </g> </g>
+</svg>
+</div>
+</div>
+<div class="diagram-hint">
+Scroll horizontally or vertically. Drag the diagram to pan. Use + and −
+to zoom.
+</div>
+</div>
+<h2 id="complete-workflow-with-branching">4.3 Complete Workflow With
+Branching</h2>
+<div id="diagram-2" class="diagram-card">
+<div class="diagram-bar">
+<span class="diagram-name">Complete workflow with branching</span>
+<div class="controls">
+<button data-act="minus" aria-label="Zoom out">
+−
+</button>
+<output>
+100%
+</output>
+<button data-act="plus" aria-label="Zoom in">
++
+</button>
+<button data-act="fit">
+Fit
+</button>
+<button data-act="reset">
+100%
+</button>
+<button data-act="full">
+Fullscreen
+</button>
+</div>
+</div>
+<div class="viewport" tabindex="0">
+<div class="canvas" data-width="1492" data-height="3671"
+style="width:1492px;height:3671px">
+<svg role="img" aria-label="Complete workflow with branching" width="1492px" height="3671px" viewBox="0.00 0.00 1243.08 3059.08" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(23.04 3036.04)">
+<title>
+G
+</title>
+<!-- A&#45;&gt;B -->
+<g id="edge1" class="edge">
+<title>
+A-&gt;B
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M1042,-2974.71C1042,-2958 1042,-2933.09 1042,-2914.26"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="1044.8,-2914.08 1042,-2906.08 1039.2,-2914.08 1044.8,-2914.08"/>
+</g> <!-- B&#45;&gt;C --> <g id="edge2" class="edge">
+<title>
+B-&gt;C
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M1042,-2867.71C1042,-2851 1042,-2826.09 1042,-2807.26"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="1044.8,-2807.08 1042,-2799.08 1039.2,-2807.08 1044.8,-2807.08"/>
+</g> <!-- C&#45;&gt;D --> <g id="edge3" class="edge">
+<title>
+C-&gt;D
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M1042,-2760.71C1042,-2744 1042,-2719.09 1042,-2700.26"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="1044.8,-2700.08 1042,-2692.08 1039.2,-2700.08 1044.8,-2700.08"/>
+</g> <!-- D&#45;&gt;E --> <g id="edge4" class="edge">
+<title>
+D-&gt;E
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M1042,-2653.71C1042,-2637 1042,-2612.09 1042,-2593.26"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="1044.8,-2593.08 1042,-2585.08 1039.2,-2593.08 1044.8,-2593.08"/>
+</g> <!-- E&#45;&gt;F --> <g id="edge5" class="edge">
+<title>
+E-&gt;F
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M1022.08,-2546.97C1001.67,-2528.5 969.42,-2499.31 943.93,-2476.23"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="945.75,-2474.1 937.94,-2470.81 941.99,-2478.26 945.75,-2474.1"/>
+</g> <!-- F&#45;&gt;K --> <g id="edge6" class="edge">
+<title>
+F-&gt;K
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M875.13,-2408.35C840.76,-2373.1 789,-2320 789,-2320 789,-2320 678,-2200 678,-2200 678,-2200 678,-2124 678,-2124 678,-2124 692.11,-2079.89 701.59,-2050.27"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="704.36,-2050.81 704.13,-2042.34 699.03,-2049.11 704.36,-2050.81"/>
+<text text-anchor="middle" x="734" y="-2237.6" font-family="Arial" font-size="13.00" fill="#334155">Yes</text>
+</g> <!-- F&#45;&gt;G --> <g id="edge7" class="edge">
+<title>
+F-&gt;G
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M905,-2401.93C905,-2378.66 905,-2349.23 905,-2328.34"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="907.8,-2328.24 905,-2320.24 902.2,-2328.24 907.8,-2328.24"/>
+<text text-anchor="middle" x="914" y="-2357.6" font-family="Arial" font-size="13.00" fill="#334155">No</text>
+</g> <!-- K&#45;&gt;L --> <g id="edge15" class="edge">
+<title>
+K-&gt;L
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M710,-2003.71C710,-1987 710,-1962.09 710,-1943.26"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="712.8,-1943.08 710,-1935.08 707.2,-1943.08 712.8,-1943.08"/>
+</g> <!-- G&#45;&gt;H --> <g id="edge8" class="edge">
+<title>
+G-&gt;H
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M905,-2281.81C905,-2263.17 905,-2233.46 905,-2208.41"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="907.8,-2208.12 905,-2200.12 902.2,-2208.12 907.8,-2208.12"/>
+</g> <!-- H&#45;&gt;K --> <g id="edge9" class="edge">
+<title>
+H-&gt;K
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M863.17,-2131.61C827.02,-2106.21 775.52,-2070.03 742.42,-2046.78"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="743.81,-2044.33 735.65,-2042.02 740.59,-2048.91 743.81,-2044.33"/>
+<text text-anchor="middle" x="813" y="-2079.6" font-family="Arial" font-size="13.00" fill="#334155">Yes</text>
+</g> <!-- H&#45;&gt;I --> <g id="edge10" class="edge">
+<title>
+H-&gt;I
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M921.23,-2126.78C932.6,-2102.82 947.55,-2071.32 957.89,-2049.53"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="960.44,-2050.69 961.34,-2042.26 955.38,-2048.29 960.44,-2050.69"/>
+<text text-anchor="middle" x="954" y="-2079.6" font-family="Arial" font-size="13.00" fill="#334155">No</text>
+</g> <!-- I&#45;&gt;J --> <g id="edge11" class="edge">
+<title>
+I-&gt;J
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M971.57,-2003.71C973,-1987 975.13,-1962.09 976.75,-1943.26"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="979.56,-1943.29 977.45,-1935.08 973.98,-1942.81 979.56,-1943.29"/>
+</g> <!-- J&#45;&gt;J1 --> <g id="edge12" class="edge">
+<title>
+J-&gt;J1
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M979.7,-1896.71C980.33,-1880 981.28,-1855.09 982,-1836.26"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="984.8,-1836.18 982.31,-1828.08 979.21,-1835.97 984.8,-1836.18"/>
+</g> <!-- J1&#45;&gt;J2 --> <g id="edge13" class="edge">
+<title>
+J1-&gt;J2
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M1001.61,-1789.97C1023.98,-1768.3 1061.6,-1731.86 1086.36,-1707.87"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="1088.57,-1709.63 1092.37,-1702.05 1084.67,-1705.61 1088.57,-1709.63"/>
+</g> <!-- J2&#45;&gt;E --> <g id="edge14" class="edge">
+<title>
+J2-&gt;E
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M1121.03,-1702.03C1140.17,-1736.42 1180,-1808 1180,-1808 1180,-2441 1180,-2441 1180,-2441 1180,-2441 1108.23,-2505.49 1068.2,-2541.46"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="1066.15,-2539.54 1062.07,-2546.97 1069.89,-2543.71 1066.15,-2539.54"/>
+</g> <!-- L&#45;&gt;M --> <g id="edge16" class="edge">
+<title>
+L-&gt;M
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M710,-1896.71C710,-1880 710,-1855.09 710,-1836.26"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="712.8,-1836.08 710,-1828.08 707.2,-1836.08 712.8,-1836.08"/>
+</g> <!-- M&#45;&gt;N --> <g id="edge17" class="edge">
+<title>
+M-&gt;N
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M710,-1789.97C710,-1774.14 710,-1750.42 710,-1729.44"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="712.8,-1729.25 710,-1721.25 707.2,-1729.25 712.8,-1729.25"/>
+</g> <!-- N&#45;&gt;V --> <g id="edge18" class="edge">
+<title>
+N-&gt;V
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M661.93,-1653.11C595.03,-1612.92 482,-1545 482,-1545 482,-1545 482,-1545 482,-1096 482,-1096 482,-1025.23 482,-985.42"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="484.8,-985.19 482,-977.19 479.2,-985.19 484.8,-985.19"/>
+<text text-anchor="middle" x="491" y="-1326.6" font-family="Arial" font-size="13.00" fill="#334155">No</text>
+</g> <!-- N&#45;&gt;O --> <g id="edge19" class="edge">
+<title>
+N-&gt;O
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M710,-1644.93C710,-1621.66 710,-1592.23 710,-1571.34"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="712.8,-1571.24 710,-1563.24 707.2,-1571.24 712.8,-1571.24"/>
+<text text-anchor="middle" x="721" y="-1600.6" font-family="Arial" font-size="13.00" fill="#334155">Yes</text>
+</g> <!-- V&#45;&gt;W --> <g id="edge29" class="edge">
+<title>
+V-&gt;W
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M474.44,-938.97C467.38,-922.15 456.6,-896.42 447.42,-874.53"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="449.92,-873.27 444.25,-866.97 444.76,-875.43 449.92,-873.27"/>
+</g> <!-- O&#45;&gt;P --> <g id="edge20" class="edge">
+<title>
+O-&gt;P
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M710,-1524.71C710,-1508 710,-1483.09 710,-1464.26"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="712.8,-1464.08 710,-1456.08 707.2,-1464.08 712.8,-1464.08"/>
+</g> <!-- P&#45;&gt;Q --> <g id="edge21" class="edge">
+<title>
+P-&gt;Q
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M710,-1417.71C710,-1401 710,-1376.09 710,-1357.26"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="712.8,-1357.08 710,-1349.08 707.2,-1357.08 712.8,-1357.08"/>
+</g> <!-- Q&#45;&gt;R --> <g id="edge22" class="edge">
+<title>
+Q-&gt;R
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M710,-1310.71C710,-1294 710,-1269.09 710,-1250.26"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="712.8,-1250.08 710,-1242.08 707.2,-1250.08 712.8,-1250.08"/>
+</g> <!-- R&#45;&gt;S --> <g id="edge23" class="edge">
+<title>
+R-&gt;S
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M710,-1203.97C710,-1188.14 710,-1164.42 710,-1143.44"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="712.8,-1143.25 710,-1135.25 707.2,-1143.25 712.8,-1143.25"/>
+</g> <!-- S&#45;&gt;V --> <g id="edge24" class="edge">
+<title>
+S-&gt;V
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M666.04,-1069.59C623.4,-1043.97 559.42,-1005.52 519.23,-981.37"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="520.31,-978.75 512.01,-977.03 517.43,-983.55 520.31,-978.75"/>
+<text text-anchor="middle" x="615.5" y="-1014.6" font-family="Arial" font-size="13.00" fill="#334155">Approve</text>
+</g> <!-- S&#45;&gt;T --> <g id="edge25" class="edge">
+<title>
+S-&gt;T
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M756.46,-1070.23C802.92,-1044.46 873.61,-1005.25 917.47,-980.93"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="918.89,-983.34 924.53,-977.01 916.18,-978.44 918.89,-983.34"/>
+<text text-anchor="middle" x="875" y="-1014.6" font-family="Arial" font-size="13.00" fill="#334155">Edit</text>
+</g> <!-- S&#45;&gt;U --> <g id="edge27" class="edge">
+<title>
+S-&gt;U
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M709.19,-1058.93C708.68,-1035.66 708.03,-1006.23 707.58,-985.34"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="710.37,-985.17 707.4,-977.24 704.78,-985.3 710.37,-985.17"/>
+<text text-anchor="middle" x="728.5" y="-1014.6" font-family="Arial" font-size="13.00" fill="#334155">Reject</text>
+</g> <!-- T&#45;&gt;N --> <g id="edge26" class="edge">
+<title>
+T-&gt;N
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M955.67,-977.19C952.95,-1014.46 947,-1096 947,-1096 947,-1545 947,-1545 947,-1545 947,-1545 836.57,-1608.84 766.47,-1649.36"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="764.92,-1647.02 759.39,-1653.45 767.72,-1651.87 764.92,-1647.02"/>
+</g> <!-- U&#45;&gt;U1 --> <g id="edge28" class="edge">
+<title>
+U-&gt;U1
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M709.18,-938.97C711.73,-917.94 715.95,-883 718.85,-859.03"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="721.64,-859.33 719.82,-851.05 716.08,-858.66 721.64,-859.33"/>
+</g> <!-- W&#45;&gt;Z --> <g id="edge30" class="edge">
+<title>
+W-&gt;Z
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M450.72,-798.68C480.01,-752.98 530,-675 530,-675 530,-675 530,-675 530,-371 530,-371 482,-298.73 455.72,-259.17"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="457.84,-257.31 451.08,-252.19 453.18,-260.41 457.84,-257.31"/>
+<text text-anchor="middle" x="539" y="-531.6" font-family="Arial" font-size="13.00" fill="#334155">No</text>
+</g> <!-- W&#45;&gt;X --> <g id="edge31" class="edge">
+<title>
+W-&gt;X
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M409.49,-798.68C393.68,-773.77 371.79,-739.27 355.14,-713.04"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="357.46,-711.47 350.81,-706.22 352.73,-714.47 357.46,-711.47"/>
+<text text-anchor="middle" x="395" y="-749.6" font-family="Arial" font-size="13.00" fill="#334155">Yes</text>
+</g> <!-- Z&#45;&gt;AA --> <g id="edge38" class="edge">
+<title>
+Z-&gt;AA
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M439,-213.71C439,-197 439,-172.09 439,-153.26"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="441.8,-153.08 439,-145.08 436.2,-153.08 441.8,-153.08"/>
+</g> <!-- X&#45;&gt;Y1 --> <g id="edge32" class="edge">
+<title>
+X-&gt;Y1
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M340.41,-638.49C351.79,-596.77 370.68,-527.52 380.9,-490.03"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="383.66,-490.55 383.06,-482.1 378.26,-489.08 383.66,-490.55"/>
+<text text-anchor="middle" x="365" y="-591.6" font-family="Arial" font-size="13.00" fill="#334155">Yes</text>
+</g> <!-- X&#45;&gt;Y2 --> <g id="edge33" class="edge">
+<title>
+X-&gt;Y2
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M302.28,-644.28C277.25,-619.25 241.38,-583.38 217.9,-559.9"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="219.84,-557.88 212.2,-554.2 215.88,-561.84 219.84,-557.88"/>
+<text text-anchor="middle" x="268" y="-591.6" font-family="Arial" font-size="13.00" fill="#334155">No</text>
+</g> <!-- Y1&#45;&gt;Z --> <g id="edge34" class="edge">
+<title>
+Y1-&gt;Z
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M392.09,-443.73C401.12,-403.35 422.79,-306.45 433.21,-259.87"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="435.95,-260.46 434.96,-252.04 430.49,-259.24 435.95,-260.46"/>
+</g> <!-- Y2&#45;&gt;Y3 --> <g id="edge35" class="edge">
+<title>
+Y2-&gt;Y3
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M192.65,-515.84C190.88,-492.19 187.74,-450.03 185.33,-417.63"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="188.12,-417.38 184.73,-409.62 182.53,-417.8 188.12,-417.38"/>
+</g> <!-- Y3&#45;&gt;Z --> <g id="edge36" class="edge">
+<title>
+Y3-&gt;Z
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M232.16,-344.26C280.45,-318.52 352.62,-280.05 397.69,-256.02"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="399.22,-258.38 404.96,-252.15 396.58,-253.44 399.22,-258.38"/>
+<text text-anchor="middle" x="353" y="-289.6" font-family="Arial" font-size="13.00" fill="#334155">Yes</text>
+</g> <!-- Y3&#45;&gt;Y4 --> <g id="edge37" class="edge">
+<title>
+Y3-&gt;Y4
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M181.19,-333.93C180.68,-310.66 180.03,-281.23 179.58,-260.34"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="182.37,-260.17 179.4,-252.24 176.78,-260.3 182.37,-260.17"/>
+<text text-anchor="middle" x="190" y="-289.6" font-family="Arial" font-size="13.00" fill="#334155">No</text>
+</g> <!-- AA&#45;&gt;AB --> <g id="edge39" class="edge">
+<title>
+AA-&gt;AB
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M439,-106.71C439,-90 439,-65.09 439,-46.26"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="441.8,-46.08 439,-38.08 436.2,-46.08 441.8,-46.08"/>
+</g> <!-- A --> <g id="node1" class="node">
+<title>
+A
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M1061,-3013C1061,-3013 1023,-3013 1023,-3013 1017,-3013 1011,-3007 1011,-3001 1011,-3001 1011,-2987 1011,-2987 1011,-2981 1017,-2975 1023,-2975 1023,-2975 1061,-2975 1061,-2975 1067,-2975 1073,-2981 1073,-2987 1073,-2987 1073,-3001 1073,-3001 1073,-3007 1067,-3013 1061,-3013"/>
+<text text-anchor="middle" x="1042" y="-2990.2" font-family="Arial" font-size="16.00" fill="#192b42">Start</text>
+</g> <!-- B --> <g id="node2" class="node">
+<title>
+B
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M1098,-2906C1098,-2906 986,-2906 986,-2906 980,-2906 974,-2900 974,-2894 974,-2894 974,-2880 974,-2880 974,-2874 980,-2868 986,-2868 986,-2868 1098,-2868 1098,-2868 1104,-2868 1110,-2874 1110,-2880 1110,-2880 1110,-2894 1110,-2894 1110,-2900 1104,-2906 1098,-2906"/>
+<text text-anchor="middle" x="1042" y="-2883.2" font-family="Arial" font-size="16.00" fill="#192b42">Claim
+received</text> </g> <!-- C --> <g id="node3" class="node">
+<title>
+C
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M1126.5,-2799C1126.5,-2799 957.5,-2799 957.5,-2799 951.5,-2799 945.5,-2793 945.5,-2787 945.5,-2787 945.5,-2773 945.5,-2773 945.5,-2767 951.5,-2761 957.5,-2761 957.5,-2761 1126.5,-2761 1126.5,-2761 1132.5,-2761 1138.5,-2767 1138.5,-2773 1138.5,-2773 1138.5,-2787 1138.5,-2787 1138.5,-2793 1132.5,-2799 1126.5,-2799"/>
+<text text-anchor="middle" x="1042" y="-2776.2" font-family="Arial" font-size="16.00" fill="#192b42">Claim
+details extracted</text> </g> <!-- D --> <g id="node4" class="node">
+<title>
+D
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M1112,-2692C1112,-2692 972,-2692 972,-2692 966,-2692 960,-2686 960,-2680 960,-2680 960,-2666 960,-2666 960,-2660 966,-2654 972,-2654 972,-2654 1112,-2654 1112,-2654 1118,-2654 1124,-2660 1124,-2666 1124,-2666 1124,-2680 1124,-2680 1124,-2686 1118,-2692 1112,-2692"/>
+<text text-anchor="middle" x="1042" y="-2669.2" font-family="Arial" font-size="16.00" fill="#192b42">Evidence
+gathered</text> </g> <!-- E --> <g id="node5" class="node">
+<title>
+E
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M1132.5,-2585C1132.5,-2585 951.5,-2585 951.5,-2585 945.5,-2585 939.5,-2579 939.5,-2573 939.5,-2573 939.5,-2559 939.5,-2559 939.5,-2553 945.5,-2547 951.5,-2547 951.5,-2547 1132.5,-2547 1132.5,-2547 1138.5,-2547 1144.5,-2553 1144.5,-2559 1144.5,-2559 1144.5,-2573 1144.5,-2573 1144.5,-2579 1138.5,-2585 1132.5,-2585"/>
+<text text-anchor="middle" x="1042" y="-2562.2" font-family="Arial" font-size="16.00" fill="#192b42">Evidence
+cross-checked</text> </g> <!-- F --> <g id="node6" class="node">
+<title>
+F
+</title>
+<polygon fill="#fef3c7" stroke="#d97706" stroke-width="1.5" points="905,-2478 732,-2440 905,-2402 1078,-2440 905,-2478"/>
+<text text-anchor="middle" x="905" y="-2436.2" font-family="Arial" font-size="16.00" fill="#78350f">Evidence
+sufficient?</text> </g> <!-- K --> <g id="node7" class="node">
+<title>
+K
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M797.5,-2042C797.5,-2042 622.5,-2042 622.5,-2042 616.5,-2042 610.5,-2036 610.5,-2030 610.5,-2030 610.5,-2016 610.5,-2016 610.5,-2010 616.5,-2004 622.5,-2004 622.5,-2004 797.5,-2004 797.5,-2004 803.5,-2004 809.5,-2010 809.5,-2016 809.5,-2016 809.5,-2030 809.5,-2030 809.5,-2036 803.5,-2042 797.5,-2042"/>
+<text text-anchor="middle" x="710" y="-2019.2" font-family="Arial" font-size="16.00" fill="#192b42">Calculate
+required facts</text> </g> <!-- G --> <g id="node8" class="node">
+<title>
+G
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M985,-2320C985,-2320 825,-2320 825,-2320 819,-2320 813,-2314 813,-2308 813,-2308 813,-2294 813,-2294 813,-2288 819,-2282 825,-2282 825,-2282 985,-2282 985,-2282 991,-2282 997,-2288 997,-2294 997,-2294 997,-2308 997,-2308 997,-2314 991,-2320 985,-2320"/>
+<text text-anchor="middle" x="905" y="-2297.2" font-family="Arial" font-size="16.00" fill="#192b42">Attempt
+reconciliation</text> </g> <!-- H --> <g id="node9" class="node">
+<title>
+H
+</title>
+<polygon fill="#fef3c7" stroke="#d97706" stroke-width="1.5" points="905,-2200 701,-2162 905,-2124 1109,-2162 905,-2200"/>
+<text text-anchor="middle" x="905" y="-2158.2" font-family="Arial" font-size="16.00" fill="#78350f">Disagreement
+resolved?</text> </g> <!-- I --> <g id="node10" class="node">
+<title>
+I
+</title>
+<path fill="#f3e8ff" stroke="#9333ea" stroke-width="1.5" d="M1070,-2042C1070,-2042 870,-2042 870,-2042 864,-2042 858,-2036 858,-2030 858,-2030 858,-2016 858,-2016 858,-2010 864,-2004 870,-2004 870,-2004 1070,-2004 1070,-2004 1076,-2004 1082,-2010 1082,-2016 1082,-2016 1082,-2030 1082,-2030 1082,-2036 1076,-2042 1070,-2042"/>
+<text text-anchor="middle" x="970" y="-2019.2" font-family="Arial" font-size="16.00" fill="#581c87">Request
+officer clarification</text> </g> <!-- J -->
+<g id="node11" class="node">
+<title>
+J
+</title>
+<path fill="#f3e8ff" stroke="#9333ea" stroke-width="1.5" d="M1052,-1935C1052,-1935 906,-1935 906,-1935 900,-1935 894,-1929 894,-1923 894,-1923 894,-1909 894,-1909 894,-1903 900,-1897 906,-1897 906,-1897 1052,-1897 1052,-1897 1058,-1897 1064,-1903 1064,-1909 1064,-1909 1064,-1923 1064,-1923 1064,-1929 1058,-1935 1052,-1935"/>
+<text text-anchor="middle" x="979" y="-1912.2" font-family="Arial" font-size="16.00" fill="#581c87">Save
+state and wait</text> </g> <!-- J1 --> <g id="node12" class="node">
+<title>
+J1
+</title>
+<path fill="#f3e8ff" stroke="#9333ea" stroke-width="1.5" d="M1078,-1828C1078,-1828 888,-1828 888,-1828 882,-1828 876,-1822 876,-1816 876,-1816 876,-1802 876,-1802 876,-1796 882,-1790 888,-1790 888,-1790 1078,-1790 1078,-1790 1084,-1790 1090,-1796 1090,-1802 1090,-1802 1090,-1816 1090,-1816 1090,-1822 1084,-1828 1078,-1828"/>
+<text text-anchor="middle" x="983" y="-1805.2" font-family="Arial" font-size="16.00" fill="#581c87">Officer
+response received</text> </g> <!-- J2 --> <g id="node13" class="node">
+<title>
+J2
+</title>
+<path fill="#f3e8ff" stroke="#9333ea" stroke-width="1.5" d="M1185,-1702C1185,-1702 1037,-1702 1037,-1702 1031,-1702 1025,-1696 1025,-1690 1025,-1690 1025,-1676 1025,-1676 1025,-1670 1031,-1664 1037,-1664 1037,-1664 1185,-1664 1185,-1664 1191,-1664 1197,-1670 1197,-1676 1197,-1676 1197,-1690 1197,-1690 1197,-1696 1191,-1702 1185,-1702"/>
+<text text-anchor="middle" x="1111" y="-1679.2" font-family="Arial" font-size="16.00" fill="#581c87">Resume
+processing</text> </g> <!-- L --> <g id="node14" class="node">
+<title>
+L
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M802.5,-1935C802.5,-1935 617.5,-1935 617.5,-1935 611.5,-1935 605.5,-1929 605.5,-1923 605.5,-1923 605.5,-1909 605.5,-1909 605.5,-1903 611.5,-1897 617.5,-1897 617.5,-1897 802.5,-1897 802.5,-1897 808.5,-1897 814.5,-1903 814.5,-1909 814.5,-1909 814.5,-1923 814.5,-1923 814.5,-1929 808.5,-1935 802.5,-1935"/>
+<text text-anchor="middle" x="710" y="-1912.2" font-family="Arial" font-size="16.00" fill="#192b42">Evaluate
+Handbook rules</text> </g> <!-- M --> <g id="node15" class="node">
+<title>
+M
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M814.5,-1828C814.5,-1828 605.5,-1828 605.5,-1828 599.5,-1828 593.5,-1822 593.5,-1816 593.5,-1816 593.5,-1802 593.5,-1802 593.5,-1796 599.5,-1790 605.5,-1790 605.5,-1790 814.5,-1790 814.5,-1790 820.5,-1790 826.5,-1796 826.5,-1802 826.5,-1802 826.5,-1816 826.5,-1816 826.5,-1822 820.5,-1828 814.5,-1828"/>
+<text text-anchor="middle" x="710" y="-1805.2" font-family="Arial" font-size="16.00" fill="#192b42">Generate
+proposed decision</text> </g> <!-- N --> <g id="node16" class="node">
+<title>
+N
+</title>
+<polygon fill="#fef3c7" stroke="#d97706" stroke-width="1.5" points="710,-1721 490,-1683 710,-1645 930,-1683 710,-1721"/>
+<text text-anchor="middle" x="710" y="-1679.2" font-family="Arial" font-size="16.00" fill="#78350f">Human
+approval required?</text> </g> <!-- V --> <g id="node17" class="node">
+<title>
+V
+</title>
+<path fill="#dcfce7" stroke="#16a34a" stroke-width="1.5" d="M550.5,-977C550.5,-977 413.5,-977 413.5,-977 407.5,-977 401.5,-971 401.5,-965 401.5,-965 401.5,-951 401.5,-951 401.5,-945 407.5,-939 413.5,-939 413.5,-939 550.5,-939 550.5,-939 556.5,-939 562.5,-945 562.5,-951 562.5,-951 562.5,-965 562.5,-965 562.5,-971 556.5,-977 550.5,-977"/>
+<text text-anchor="middle" x="482" y="-954.2" font-family="Arial" font-size="16.00" fill="#14532d">Authorize
+decision</text> </g> <!-- O --> <g id="node18" class="node">
+<title>
+O
+</title>
+<path fill="#f3e8ff" stroke="#9333ea" stroke-width="1.5" d="M800,-1563C800,-1563 620,-1563 620,-1563 614,-1563 608,-1557 608,-1551 608,-1551 608,-1537 608,-1537 608,-1531 614,-1525 620,-1525 620,-1525 800,-1525 800,-1525 806,-1525 812,-1531 812,-1537 812,-1537 812,-1551 812,-1551 812,-1557 806,-1563 800,-1563"/>
+<text text-anchor="middle" x="710" y="-1540.2" font-family="Arial" font-size="16.00" fill="#581c87">Request
+officer approval</text> </g> <!-- P --> <g id="node19" class="node">
+<title>
+P
+</title>
+<path fill="#f3e8ff" stroke="#9333ea" stroke-width="1.5" d="M783,-1456C783,-1456 637,-1456 637,-1456 631,-1456 625,-1450 625,-1444 625,-1444 625,-1430 625,-1430 625,-1424 631,-1418 637,-1418 637,-1418 783,-1418 783,-1418 789,-1418 795,-1424 795,-1430 795,-1430 795,-1444 795,-1444 795,-1450 789,-1456 783,-1456"/>
+<text text-anchor="middle" x="710" y="-1433.2" font-family="Arial" font-size="16.00" fill="#581c87">Save
+state and wait</text> </g> <!-- Q --> <g id="node20" class="node">
+<title>
+Q
+</title>
+<path fill="#f3e8ff" stroke="#9333ea" stroke-width="1.5" d="M801.5,-1349C801.5,-1349 618.5,-1349 618.5,-1349 612.5,-1349 606.5,-1343 606.5,-1337 606.5,-1337 606.5,-1323 606.5,-1323 606.5,-1317 612.5,-1311 618.5,-1311 618.5,-1311 801.5,-1311 801.5,-1311 807.5,-1311 813.5,-1317 813.5,-1323 813.5,-1323 813.5,-1337 813.5,-1337 813.5,-1343 807.5,-1349 801.5,-1349"/>
+<text text-anchor="middle" x="710" y="-1326.2" font-family="Arial" font-size="16.00" fill="#581c87">Receive
+officer response</text> </g> <!-- R --> <g id="node21" class="node">
+<title>
+R
+</title>
+<path fill="#f3e8ff" stroke="#9333ea" stroke-width="1.5" d="M784,-1242C784,-1242 636,-1242 636,-1242 630,-1242 624,-1236 624,-1230 624,-1230 624,-1216 624,-1216 624,-1210 630,-1204 636,-1204 636,-1204 784,-1204 784,-1204 790,-1204 796,-1210 796,-1216 796,-1216 796,-1230 796,-1230 796,-1236 790,-1242 784,-1242"/>
+<text text-anchor="middle" x="710" y="-1219.2" font-family="Arial" font-size="16.00" fill="#581c87">Resume
+processing</text> </g> <!-- S --> <g id="node22" class="node">
+<title>
+S
+</title>
+<polygon fill="#fef3c7" stroke="#d97706" stroke-width="1.5" points="710,-1135 553,-1097 710,-1059 867,-1097 710,-1135"/>
+<text text-anchor="middle" x="710" y="-1093.2" font-family="Arial" font-size="16.00" fill="#78350f">Officer
+response?</text> </g> <!-- T --> <g id="node23" class="node">
+<title>
+T
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M1054,-977C1054,-977 860,-977 860,-977 854,-977 848,-971 848,-965 848,-965 848,-951 848,-951 848,-945 854,-939 860,-939 860,-939 1054,-939 1054,-939 1060,-939 1066,-945 1066,-951 1066,-951 1066,-965 1066,-965 1066,-971 1060,-977 1054,-977"/>
+<text text-anchor="middle" x="957" y="-954.2" font-family="Arial" font-size="16.00" fill="#192b42">Revalidate
+edited decision</text> </g> <!-- U --> <g id="node24" class="node">
+<title>
+U
+</title>
+<path fill="#fee2e2" stroke="#dc2626" stroke-width="1.5" d="M789,-977C789,-977 625,-977 625,-977 619,-977 613,-971 613,-965 613,-965 613,-951 613,-951 613,-945 619,-939 625,-939 625,-939 789,-939 789,-939 795,-939 801,-945 801,-951 801,-951 801,-965 801,-965 801,-971 795,-977 789,-977"/>
+<text text-anchor="middle" x="707" y="-954.2" font-family="Arial" font-size="16.00" fill="#7f1d1d">Block
+proposed action</text> </g> <!-- U1 --> <g id="node25" class="node">
+<title>
+U1
+</title>
+<path fill="#fee2e2" stroke="#dc2626" stroke-width="1.5" d="M790,-851C790,-851 654,-851 654,-851 648,-851 642,-845 642,-839 642,-839 642,-825 642,-825 642,-819 648,-813 654,-813 654,-813 790,-813 790,-813 796,-813 802,-819 802,-825 802,-825 802,-839 802,-839 802,-845 796,-851 790,-851"/>
+<text text-anchor="middle" x="722" y="-828.2" font-family="Arial" font-size="16.00" fill="#7f1d1d">Hold
+for resolution</text> </g> <!-- W --> <g id="node26" class="node">
+<title>
+W
+</title>
+<polygon fill="#fef3c7" stroke="#d97706" stroke-width="1.5" points="430,-870 265,-832 430,-794 595,-832 430,-870"/>
+<text text-anchor="middle" x="430" y="-828.2" font-family="Arial" font-size="16.00" fill="#78350f">Payment
+required?</text> </g> <!-- Z --> <g id="node27" class="node">
+<title>
+Z
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M527.5,-252C527.5,-252 350.5,-252 350.5,-252 344.5,-252 338.5,-246 338.5,-240 338.5,-240 338.5,-226 338.5,-226 338.5,-220 344.5,-214 350.5,-214 350.5,-214 527.5,-214 527.5,-214 533.5,-214 539.5,-220 539.5,-226 539.5,-226 539.5,-240 539.5,-240 539.5,-246 533.5,-252 527.5,-252"/>
+<text text-anchor="middle" x="439" y="-229.2" font-family="Arial" font-size="16.00" fill="#192b42">Generate
+decision letter</text> </g> <!-- X --> <g id="node28" class="node">
+<title>
+X
+</title>
+<polygon fill="#fef3c7" stroke="#d97706" stroke-width="1.5" points="331,-712 203,-674 331,-636 459,-674 331,-712"/>
+<text text-anchor="middle" x="331" y="-670.2" font-family="Arial" font-size="16.00" fill="#78350f">Already
+paid?</text> </g> <!-- Y1 --> <g id="node29" class="node">
+<title>
+Y1
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M486.5,-482C486.5,-482 289.5,-482 289.5,-482 283.5,-482 277.5,-476 277.5,-470 277.5,-470 277.5,-456 277.5,-456 277.5,-450 283.5,-444 289.5,-444 289.5,-444 486.5,-444 486.5,-444 492.5,-444 498.5,-450 498.5,-456 498.5,-456 498.5,-470 498.5,-470 498.5,-476 492.5,-482 486.5,-482"/>
+<text text-anchor="middle" x="388" y="-459.2" font-family="Arial" font-size="16.00" fill="#192b42">Prevent
+duplicate payment</text> </g> <!-- Y2 --> <g id="node30" class="node">
+<title>
+Y2
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M301.5,-554C301.5,-554 86.5,-554 86.5,-554 80.5,-554 74.5,-548 74.5,-542 74.5,-542 74.5,-528 74.5,-528 74.5,-522 80.5,-516 86.5,-516 86.5,-516 301.5,-516 301.5,-516 307.5,-516 313.5,-522 313.5,-528 313.5,-528 313.5,-542 313.5,-542 313.5,-548 307.5,-554 301.5,-554"/>
+<text text-anchor="middle" x="194" y="-531.2" font-family="Arial" font-size="16.00" fill="#192b42">Execute
+idempotent payment</text> </g> <!-- Y3 --> <g id="node31" class="node">
+<title>
+Y3
+</title>
+<polygon fill="#fef3c7" stroke="#d97706" stroke-width="1.5" points="182,-410 0,-372 182,-334 364,-372 182,-410"/>
+<text text-anchor="middle" x="182" y="-368.2" font-family="Arial" font-size="16.00" fill="#78350f">Payment
+successful?</text> </g> <!-- Y4 --> <g id="node32" class="node">
+<title>
+Y4
+</title>
+<path fill="#fee2e2" stroke="#dc2626" stroke-width="1.5" d="M279,-252C279,-252 79,-252 79,-252 73,-252 67,-246 67,-240 67,-240 67,-226 67,-226 67,-220 73,-214 79,-214 79,-214 279,-214 279,-214 285,-214 291,-220 291,-226 291,-226 291,-240 291,-240 291,-246 285,-252 279,-252"/>
+<text text-anchor="middle" x="179" y="-229.2" font-family="Arial" font-size="16.00" fill="#7f1d1d">Hold
+and investigate failure</text> </g> <!-- AA -->
+<g id="node33" class="node">
+<title>
+AA
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M549.5,-145C549.5,-145 328.5,-145 328.5,-145 322.5,-145 316.5,-139 316.5,-133 316.5,-133 316.5,-119 316.5,-119 316.5,-113 322.5,-107 328.5,-107 328.5,-107 549.5,-107 549.5,-107 555.5,-107 561.5,-113 561.5,-119 561.5,-119 561.5,-133 561.5,-133 561.5,-139 555.5,-145 549.5,-145"/>
+<text text-anchor="middle" x="439" y="-122.2" font-family="Arial" font-size="16.00" fill="#192b42">Send
+simulated decision letter</text> </g> <!-- AB -->
+<g id="node34" class="node">
+<title>
+AB
+</title>
+<path fill="#dcfce7" stroke="#16a34a" stroke-width="1.5" d="M543.5,-38C543.5,-38 334.5,-38 334.5,-38 328.5,-38 322.5,-32 322.5,-26 322.5,-26 322.5,-12 322.5,-12 322.5,-6 328.5,0 334.5,0 334.5,0 543.5,0 543.5,0 549.5,0 555.5,-6 555.5,-12 555.5,-12 555.5,-26 555.5,-26 555.5,-32 549.5,-38 543.5,-38"/>
+<text text-anchor="middle" x="439" y="-15.2" font-family="Arial" font-size="16.00" fill="#14532d">Claim
+processing completed</text> </g> </g>
+</svg>
+</div>
+</div>
+<div class="diagram-hint">
+Scroll horizontally or vertically. Drag the diagram to pan. Use + and −
+to zoom.
+</div>
+</div>
+<h2 id="state-and-recovery-workflow">4.4 State and Recovery
+Workflow</h2>
+<div id="diagram-3" class="diagram-card">
+<div class="diagram-bar">
+<span class="diagram-name">State and recovery workflow</span>
+<div class="controls">
+<button data-act="minus" aria-label="Zoom out">
+−
+</button>
+<output>
+100%
+</output>
+<button data-act="plus" aria-label="Zoom in">
++
+</button>
+<button data-act="fit">
+Fit
+</button>
+<button data-act="reset">
+100%
+</button>
+<button data-act="full">
+Fullscreen
+</button>
+</div>
+</div>
+<div class="viewport" tabindex="0">
+<div class="canvas" data-width="622" data-height="1318"
+style="width:622px;height:1318px">
+<svg role="img" aria-label="State and recovery workflow" width="622px" height="1318px" viewBox="0.00 0.00 518.58 1098.08" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(23.04 1075.04)">
+<title>
+G
+</title>
+<!-- A&#45;&gt;B -->
+<g id="edge1" class="edge">
+<title>
+A-&gt;B
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M164,-1013.71C164,-997 164,-972.09 164,-953.26"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="166.8,-953.08 164,-945.08 161.2,-953.08 166.8,-953.08"/>
+</g> <!-- B&#45;&gt;C --> <g id="edge2" class="edge">
+<title>
+B-&gt;C
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M164,-906.71C164,-890 164,-865.09 164,-846.26"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="166.8,-846.08 164,-838.08 161.2,-846.08 166.8,-846.08"/>
+</g> <!-- C&#45;&gt;D --> <g id="edge3" class="edge">
+<title>
+C-&gt;D
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M164,-799.71C164,-783 164,-758.09 164,-739.26"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="166.8,-739.08 164,-731.08 161.2,-739.08 166.8,-739.08"/>
+</g> <!-- D&#45;&gt;E --> <g id="edge4" class="edge">
+<title>
+D-&gt;E
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M164,-692.97C164,-677.14 164,-653.42 164,-632.44"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="166.8,-632.25 164,-624.25 161.2,-632.25 166.8,-632.25"/>
+</g> <!-- E&#45;&gt;G --> <g id="edge5" class="edge">
+<title>
+E-&gt;G
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M159.76,-548.97C155.64,-513.95 150,-466 150,-466 150,-466 150,-428 150,-428 150,-428 150.81,-392.89 151.4,-367.28"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="154.2,-367.09 151.59,-359.03 148.6,-366.96 154.2,-367.09"/>
+<text text-anchor="middle" x="159" y="-443.6" font-family="Arial" font-size="13.00" fill="#334155">No</text>
+</g> <!-- E&#45;&gt;F --> <g id="edge6" class="edge">
+<title>
+E-&gt;F
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M199.63,-555.95C230.61,-530.68 274.91,-494.55 303.57,-471.19"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="305.36,-473.34 309.79,-466.11 301.82,-469 305.36,-473.34"/>
+<text text-anchor="middle" x="278" y="-503.6" font-family="Arial" font-size="13.00" fill="#334155">Yes</text>
+</g> <!-- G&#45;&gt;H --> <g id="edge8" class="edge">
+<title>
+G-&gt;H
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M152,-320.71C152,-304 152,-279.09 152,-260.26"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="154.8,-260.08 152,-252.08 149.2,-260.08 154.8,-260.08"/>
+</g> <!-- F&#45;&gt;G --> <g id="edge7" class="edge">
+<title>
+F-&gt;G
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M301.06,-427.95C270.41,-410.07 223.39,-382.65 190.38,-363.39"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="191.46,-360.78 183.14,-359.17 188.64,-365.62 191.46,-360.78"/>
+</g> <!-- H&#45;&gt;I --> <g id="edge9" class="edge">
+<title>
+H-&gt;I
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M152,-213.71C152,-197 152,-172.09 152,-153.26"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="154.8,-153.08 152,-145.08 149.2,-153.08 154.8,-153.08"/>
+</g> <!-- I&#45;&gt;J --> <g id="edge10" class="edge">
+<title>
+I-&gt;J
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M152,-106.71C152,-90 152,-65.09 152,-46.26"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="154.8,-46.08 152,-38.08 149.2,-46.08 154.8,-46.08"/>
+</g> <!-- A --> <g id="node1" class="node">
+<title>
+A
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M271,-1052C271,-1052 57,-1052 57,-1052 51,-1052 45,-1046 45,-1040 45,-1040 45,-1026 45,-1026 45,-1020 51,-1014 57,-1014 57,-1014 271,-1014 271,-1014 277,-1014 283,-1020 283,-1026 283,-1026 283,-1040 283,-1040 283,-1046 277,-1052 271,-1052"/>
+<text text-anchor="middle" x="164" y="-1029.2" font-family="Arial" font-size="16.00" fill="#192b42">Claim
+processing in progress</text> </g> <!-- B -->
+<g id="node2" class="node">
+<title>
+B
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M264,-945C264,-945 64,-945 64,-945 58,-945 52,-939 52,-933 52,-933 52,-919 52,-919 52,-913 58,-907 64,-907 64,-907 264,-907 264,-907 270,-907 276,-913 276,-919 276,-919 276,-933 276,-933 276,-939 270,-945 264,-945"/>
+<text text-anchor="middle" x="164" y="-922.2" font-family="Arial" font-size="16.00" fill="#192b42">Human
+interaction required</text> </g> <!-- C --> <g id="node3" class="node">
+<title>
+C
+</title>
+<path fill="#dbeafe" stroke="#2563eb" stroke-width="1.5" d="M226,-838C226,-838 102,-838 102,-838 96,-838 90,-832 90,-826 90,-826 90,-812 90,-812 90,-806 96,-800 102,-800 102,-800 226,-800 226,-800 232,-800 238,-806 238,-812 238,-812 238,-826 238,-826 238,-832 232,-838 226,-838"/>
+<text text-anchor="middle" x="164" y="-815.2" font-family="Arial" font-size="16.00" fill="#1e3a8a">Save
+checkpoint</text> </g> <!-- D --> <g id="node4" class="node">
+<title>
+D
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M235.5,-731C235.5,-731 92.5,-731 92.5,-731 86.5,-731 80.5,-725 80.5,-719 80.5,-719 80.5,-705 80.5,-705 80.5,-699 86.5,-693 92.5,-693 92.5,-693 235.5,-693 235.5,-693 241.5,-693 247.5,-699 247.5,-705 247.5,-705 247.5,-719 247.5,-719 247.5,-725 241.5,-731 235.5,-731"/>
+<text text-anchor="middle" x="164" y="-708.2" font-family="Arial" font-size="16.00" fill="#192b42">Processing
+paused</text> </g> <!-- E --> <g id="node5" class="node">
+<title>
+E
+</title>
+<polygon fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" points="164,-624 0,-586 164,-548 328,-586 164,-624"/>
+<text text-anchor="middle" x="164" y="-582.2" font-family="Arial" font-size="16.00" fill="#192b42">Process
+restarted?</text> </g> <!-- G --> <g id="node6" class="node">
+<title>
+G
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M241.5,-359C241.5,-359 62.5,-359 62.5,-359 56.5,-359 50.5,-353 50.5,-347 50.5,-347 50.5,-333 50.5,-333 50.5,-327 56.5,-321 62.5,-321 62.5,-321 241.5,-321 241.5,-321 247.5,-321 253.5,-327 253.5,-333 253.5,-333 253.5,-347 253.5,-347 253.5,-353 247.5,-359 241.5,-359"/>
+<text text-anchor="middle" x="152" y="-336.2" font-family="Arial" font-size="16.00" fill="#192b42">Wait
+for officer response</text> </g> <!-- F --> <g id="node7" class="node">
+<title>
+F
+</title>
+<path fill="#dbeafe" stroke="#2563eb" stroke-width="1.5" d="M460.5,-466C460.5,-466 203.5,-466 203.5,-466 197.5,-466 191.5,-460 191.5,-454 191.5,-454 191.5,-440 191.5,-440 191.5,-434 197.5,-428 203.5,-428 203.5,-428 460.5,-428 460.5,-428 466.5,-428 472.5,-434 472.5,-440 472.5,-440 472.5,-454 472.5,-454 472.5,-460 466.5,-466 460.5,-466"/>
+<text text-anchor="middle" x="332" y="-443.2" font-family="Arial" font-size="16.00" fill="#1e3a8a">Restore
+checkpoint using thread ID</text> </g> <!-- H -->
+<g id="node8" class="node">
+<title>
+H
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M247,-252C247,-252 57,-252 57,-252 51,-252 45,-246 45,-240 45,-240 45,-226 45,-226 45,-220 51,-214 57,-214 57,-214 247,-214 247,-214 253,-214 259,-220 259,-226 259,-226 259,-240 259,-240 259,-246 253,-252 247,-252"/>
+<text text-anchor="middle" x="152" y="-229.2" font-family="Arial" font-size="16.00" fill="#192b42">Officer
+response received</text> </g> <!-- I --> <g id="node9" class="node">
+<title>
+I
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M244,-145C244,-145 60,-145 60,-145 54,-145 48,-139 48,-133 48,-133 48,-119 48,-119 48,-113 54,-107 60,-107 60,-107 244,-107 244,-107 250,-107 256,-113 256,-119 256,-119 256,-133 256,-133 256,-139 250,-145 244,-145"/>
+<text text-anchor="middle" x="152" y="-122.2" font-family="Arial" font-size="16.00" fill="#192b42">Resume
+from checkpoint</text> </g> <!-- J --> <g id="node10" class="node">
+<title>
+J
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M249.5,-38C249.5,-38 54.5,-38 54.5,-38 48.5,-38 42.5,-32 42.5,-26 42.5,-26 42.5,-12 42.5,-12 42.5,-6 48.5,0 54.5,0 54.5,0 249.5,0 249.5,0 255.5,0 261.5,-6 261.5,-12 261.5,-12 261.5,-26 261.5,-26 261.5,-32 255.5,-38 249.5,-38"/>
+<text text-anchor="middle" x="152" y="-15.2" font-family="Arial" font-size="16.00" fill="#192b42">Continue
+claim processing</text> </g> </g>
+</svg>
+</div>
+</div>
+<div class="diagram-hint">
+Scroll horizontally or vertically. Drag the diagram to pan. Use + and −
+to zoom.
+</div>
+</div>
+<h2 id="decision-branches">4.5 Decision Branches</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Condition</th>
+<th>Outcome 1</th>
+<th>Outcome 2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Evidence sufficient?</td>
+<td>Continue processing</td>
+<td>Attempt reconciliation</td>
+</tr>
+<tr class="even">
+<td>Disagreement resolved?</td>
+<td>Continue processing</td>
+<td>Request clarification</td>
+</tr>
+<tr class="odd">
+<td>Approval required?</td>
+<td>Request officer approval</td>
+<td>Automatic authorization when permitted</td>
+</tr>
+<tr class="even">
+<td>Officer response?</td>
+<td>Approve or edit</td>
+<td>Reject and block</td>
+</tr>
+<tr class="odd">
+<td>Payment required?</td>
+<td>Verify previous payment</td>
+<td>Skip payment</td>
+</tr>
+<tr class="even">
+<td>Already paid?</td>
+<td>Prevent duplicate payment</td>
+<td>Execute authorized payment</td>
+</tr>
+<tr class="odd">
+<td>Payment successful?</td>
+<td>Continue to letter</td>
+<td>Hold and investigate</td>
+</tr>
+<tr class="even">
+<td>Process restarted?</td>
+<td>Restore checkpoint</td>
+<td>Continue waiting</td>
+</tr>
+</tbody>
+</table>
+<p>State management and execution limits apply across relevant stages.
+Exact handling of edited decisions, rejection and unresolved evidence
+must follow validated business rules.</p>
+<h1 id="component-and-responsibility-mapping">5. Component and
+Responsibility Mapping</h1>
+<h2 id="c-01-claim-management">C-01 — Claim Management</h2>
+<ul>
+<li>Responsibility: retrieve claims and extract claim details and
+attachments.</li>
+<li>Input: claim record and attachments.</li>
+<li>Output: structured claim details.</li>
+<li>Requirements: FR-01, FR-02.</li>
+</ul>
+<h2 id="c-02-evidence-management">C-02 — Evidence Management</h2>
+<ul>
+<li>Responsibility: gather facts, verify weather and operation logs,
+passenger and claimant details, investigate disruption causes, reconcile
+contradictions.</li>
+<li>Input: structured claim details, reservations, operations, finance
+records, weather and ATFM data, source documents.</li>
+<li>Output: verified facts, supporting evidence, unresolved
+contradictions if any.</li>
+<li>Requirements: FR-03 to FR-07.</li>
+</ul>
+<h2 id="c-03-calculations">C-03 — Calculations</h2>
+<ul>
+<li>Responsibility: calculate delay, flight distance, compensation
+bands, care caps, FX, and validate IBANs.</li>
+<li>Input: scheduled arrival, actual door-opening time,
+origin/destination, calculation rules, financial information.</li>
+<li>Output: delay in minutes, distance in kilometres, calculated
+amounts, validation results.</li>
+<li>Requirements: FR-09, FR-10.</li>
+</ul>
+<h2 id="c-04-decision-management">C-04 — Decision Management</h2>
+<ul>
+<li>Responsibility: evaluate verified facts and calculations, apply the
+current Handbook, determine eligibility and generate proposed
+decision.</li>
+<li>Input: claim details, verified evidence, calculation results,
+Handbook rules.</li>
+<li>Output: proposed outcome, compensation and care amounts, reason
+code, supporting evidence.</li>
+<li>Requirements: FR-11, FR-12.</li>
+</ul>
+<h2 id="c-05-human-approval">C-05 — Human Approval</h2>
+<ul>
+<li>Responsibility: evaluate approval matrix, request approval or
+clarification, handle approve/edit/reject, block unauthorized
+decisions.</li>
+<li>Input: proposed decision, evidence, approval matrix, unresolved
+contradictions, officer responses.</li>
+<li>Output: authorization status, clarification, corrected decision,
+rejection or hold status.</li>
+<li>Requirements: FR-08, FR-13, FR-14.</li>
+</ul>
+<h2 id="c-06-state-and-recovery-management">C-06 — State and Recovery
+Management</h2>
+<ul>
+<li>Responsibility: save checkpoints, preserve pending approvals,
+restore state, resume claims after restarts.</li>
+<li>Input: claim ID, thread ID, processing state, pending interaction,
+officer response when resuming.</li>
+<li>Output: saved checkpoint, restored processing state.</li>
+<li>Requirements: FR-15, R-02, R-03.</li>
+</ul>
+<h2 id="c-07-payment-management">C-07 — Payment Management</h2>
+<ul>
+<li>Responsibility: verify historical payments, prevent duplicates,
+execute authorized payments and return status.</li>
+<li>Input: authorized decision, amount, passenger/payout details,
+payment history, idempotency key.</li>
+<li>Output: payment status, reference, failure details if any.</li>
+<li>Requirements: FR-16, FR-17, R-01.</li>
+</ul>
+<h2 id="c-08-notification">C-08 — Notification</h2>
+<ul>
+<li>Responsibility: generate and send the decision letter through
+simulated delivery.</li>
+<li>Input: authorized decision, reason code, payment outcome if
+applicable, claimant details.</li>
+<li>Output: decision letter, delivery status.</li>
+<li>Requirements: FR-18.</li>
+</ul>
+<h2 id="c-09-agent-orchestrator">C-09 — Agent Orchestrator</h2>
+<ul>
+<li>Responsibility: coordinate components and tool calls, manage
+transitions, pauses and resumption, enforce execution limits.</li>
+<li>Input: claim processing state, component/tool results, officer
+responses.</li>
+<li>Output: next action, updated state, final processing result.</li>
+<li>Requirements: FR-19 and workflow coordination.</li>
+</ul>
+<h2 id="component-traceability-matrix">5.1 Component Traceability
+Matrix</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Component</th>
+<th>FR</th>
+<th>Quality</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Claim Management</td>
+<td>FR-01, FR-02</td>
+<td>S-01, S-03</td>
+</tr>
+<tr class="even">
+<td>Evidence Management</td>
+<td>FR-03 to FR-07</td>
+<td>R-05, R-06, P-01</td>
+</tr>
+<tr class="odd">
+<td>Calculations</td>
+<td>FR-09, FR-10</td>
+<td>R-04, S-02</td>
+</tr>
+<tr class="even">
+<td>Decision Management</td>
+<td>FR-11, FR-12</td>
+<td>R-05, R-06, S-02, S-04</td>
+</tr>
+<tr class="odd">
+<td>Human Approval</td>
+<td>FR-08, FR-13, FR-14</td>
+<td>U-01, U-02, R-07, P-02</td>
+</tr>
+<tr class="even">
+<td>State Management</td>
+<td>FR-15</td>
+<td>R-02, R-03</td>
+</tr>
+<tr class="odd">
+<td>Payment Management</td>
+<td>FR-16, FR-17</td>
+<td>R-01, R-07</td>
+</tr>
+<tr class="even">
+<td>Notification</td>
+<td>FR-18</td>
+<td>R-07</td>
+</tr>
+<tr class="odd">
+<td>Agent Orchestrator</td>
+<td>FR-19 and coordination</td>
+<td>P-03, R-07</td>
+</tr>
+</tbody>
+</table>
+<p>These are logical components, not nine separate microservices.</p>
+<h1 id="c4-architecture-diagrams">6. C4 Architecture Diagrams</h1>
+<h2 id="level-1-system-context-diagram">6.1 Level 1 — System Context
+Diagram</h2>
+<p>Purpose: show DelayDesk as one system and its external
+actors/dependencies.</p>
+<div id="diagram-4" class="diagram-card">
+<div class="diagram-bar">
+<span class="diagram-name">C4 Level 1 — System context</span>
+<div class="controls">
+<button data-act="minus" aria-label="Zoom out">
+−
+</button>
+<output>
+100%
+</output>
+<button data-act="plus" aria-label="Zoom in">
++
+</button>
+<button data-act="fit">
+Fit
+</button>
+<button data-act="reset">
+100%
+</button>
+<button data-act="full">
+Fullscreen
+</button>
+</div>
+</div>
+<div class="viewport" tabindex="0">
+<div class="canvas" data-width="1640" data-height="982"
+style="width:1640px;height:982px">
+<svg role="img" aria-label="C4 Level 1 — System context" width="1640px" height="982px" viewBox="0.00 0.00 1367.08 818.08" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(23.04 795.04)">
+<title>
+G
+</title>
+<!-- CO&#45;&gt;DD -->
+<g id="edge1" class="edge">
+<title>
+CO-&gt;DD
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M131.24,-404C199.81,-404 311.25,-404 407.65,-404"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="407.74,-406.8 415.74,-404 407.74,-401.2 407.74,-406.8"/>
+<text text-anchor="middle" x="273.5" y="-407.6" font-family="Arial" font-size="13.00" fill="#334155">Approves,
+edits, rejects and clarifies</text> </g> <!-- DD&#45;&gt;CO -->
+<g id="edge2" class="edge">
+<title>
+DD-&gt;CO
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M415.67,-382.96C395.49,-380.59 382,-379 382,-379 382,-379 165,-379 165,-379 165,-379 153.88,-381.82 139.12,-385.57"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="138.17,-382.92 131.1,-387.6 139.54,-388.35 138.17,-382.92"/>
+<text text-anchor="middle" x="273.5" y="-382.6" font-family="Arial" font-size="13.00" fill="#334155">Requests
+officer input</text> </g> <!-- DD&#45;&gt;CI -->
+<g id="edge3" class="edge">
+<title>
+DD-&gt;CI
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M628.08,-441.01C687.28,-510.37 809,-653 809,-653 809,-653 1020.11,-706.92 1132.28,-735.58"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="1131.74,-738.33 1140.19,-737.59 1133.13,-732.9 1131.74,-738.33"/>
+<text text-anchor="middle" x="928.5" y="-714.6" font-family="Arial" font-size="13.00" fill="#334155">Retrieves
+claims</text> </g> <!-- DD&#45;&gt;RS --> <g id="edge4" class="edge">
+<title>
+DD-&gt;RS
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M643.4,-441.08C705.98,-490.55 809,-572 809,-572 809,-572 999.65,-618.75 1114.86,-647"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="1114.25,-649.73 1122.68,-648.92 1115.58,-644.29 1114.25,-649.73"/>
+<text text-anchor="middle" x="928.5" y="-631.6" font-family="Arial" font-size="13.00" fill="#334155">Retrieves
+passenger and boarding facts</text> </g> <!-- DD&#45;&gt;OS -->
+<g id="edge5" class="edge">
+<title>
+DD-&gt;OS
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M681.1,-441.02C740.36,-466.96 809,-497 809,-497 809,-497 989.87,-536.73 1105.73,-562.18"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="1105.2,-564.93 1113.61,-563.91 1106.4,-559.46 1105.2,-564.93"/>
+<text text-anchor="middle" x="928.5" y="-550.6" font-family="Arial" font-size="13.00" fill="#334155">Retrieves
+disruption information</text> </g> <!-- DD&#45;&gt;FS -->
+<g id="edge6" class="edge">
+<title>
+DD-&gt;FS
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M775.27,-431.82C889.96,-449.67 1033.28,-471.97 1120.79,-485.59"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="1120.48,-488.38 1128.82,-486.84 1121.34,-482.85 1120.48,-488.38"/>
+<text text-anchor="middle" x="928.5" y="-475.6" font-family="Arial" font-size="13.00" fill="#334155">Checks
+payment history</text> </g> <!-- DD&#45;&gt;EF -->
+<g id="edge7" class="edge">
+<title>
+DD-&gt;EF
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M775.27,-404C885.24,-404 1021.52,-404 1109.7,-404"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="1109.81,-406.8 1117.81,-404 1109.81,-401.2 1109.81,-406.8"/>
+<text text-anchor="middle" x="928.5" y="-407.6" font-family="Arial" font-size="13.00" fill="#334155">Retrieves
+external evidence</text> </g> <!-- DD&#45;&gt;DS -->
+<g id="edge8" class="edge">
+<title>
+DD-&gt;DS
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M775.27,-373.51C871.24,-357.15 987.25,-337.37 1073.84,-322.6"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="1074.45,-325.34 1081.86,-321.23 1073.5,-319.82 1074.45,-325.34"/>
+<text text-anchor="middle" x="928.5" y="-371.6" font-family="Arial" font-size="13.00" fill="#334155">Reads
+policies and documents</text> </g> <!-- DD&#45;&gt;PS -->
+<g id="edge9" class="edge">
+<title>
+DD-&gt;PS
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M675.33,-366.91C735.8,-338.45 809,-304 809,-304 809,-304 1000.69,-256.5 1115.81,-227.98"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="1116.53,-230.69 1123.62,-226.05 1115.18,-225.25 1116.53,-230.69"/>
+<text text-anchor="middle" x="928.5" y="-307.6" font-family="Arial" font-size="13.00" fill="#334155">Executes
+authorized payments</text> </g> <!-- DD&#45;&gt;LM -->
+<g id="edge10" class="edge">
+<title>
+DD-&gt;LM
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M639.76,-366.95C701.89,-313.74 809,-222 809,-222 809,-222 975.92,-175.53 1091.78,-143.27"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="1092.72,-145.91 1099.68,-141.07 1091.22,-140.52 1092.72,-145.91"/>
+<text text-anchor="middle" x="928.5" y="-225.6" font-family="Arial" font-size="13.00" fill="#334155">Requests
+model inference</text> </g> <!-- DD&#45;&gt;NL -->
+<g id="edge11" class="edge">
+<title>
+DD-&gt;NL
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M625.6,-366.89C683.8,-292.67 809,-133 809,-133 809,-133 1013.58,-73.43 1126.97,-40.41"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="1128.07,-43.01 1134.97,-38.08 1126.51,-37.63 1128.07,-43.01"/>
+<text text-anchor="middle" x="928.5" y="-136.6" font-family="Arial" font-size="13.00" fill="#334155">Sends
+authorized decision letter</text> </g> <!-- CO -->
+<g id="node1" class="node">
+<title>
+CO
+</title>
+<path fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5" d="M119,-432C119,-432 12,-432 12,-432 6,-432 0,-426 0,-420 0,-420 0,-388 0,-388 0,-382 6,-376 12,-376 12,-376 119,-376 119,-376 125,-376 131,-382 131,-388 131,-388 131,-420 131,-420 131,-426 125,-432 119,-432"/>
+<text text-anchor="middle" x="65.5" y="-409.2" font-family="Arial" font-size="16.00" fill="#111827">Claims
+Officer</text>
+<text text-anchor="middle" x="65.5" y="-391.2" font-family="Arial" font-size="16.00" fill="#111827">Person</text>
+</g> <!-- DD --> <g id="node2" class="node">
+<title>
+DD
+</title>
+<path fill="#2563eb" stroke="#1d4ed8" stroke-width="1.5" d="M763,-441C763,-441 428,-441 428,-441 422,-441 416,-435 416,-429 416,-429 416,-379 416,-379 416,-373 422,-367 428,-367 428,-367 763,-367 763,-367 769,-367 775,-373 775,-379 775,-379 775,-429 775,-429 775,-435 769,-441 763,-441"/>
+<text text-anchor="middle" x="595.5" y="-418.2" font-family="Arial" font-size="16.00" fill="#ffffff">DelayDesk</text>
+<text text-anchor="middle" x="595.5" y="-400.2" font-family="Arial" font-size="16.00" fill="#ffffff">Software
+System</text>
+<text text-anchor="middle" x="595.5" y="-382.2" font-family="Arial" font-size="16.00" fill="#ffffff">Automated
+claim investigation and processing</text> </g> <!-- CI -->
+<g id="node3" class="node">
+<title>
+CI
+</title>
+<path fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5" d="M1250.5,-772C1250.5,-772 1152.5,-772 1152.5,-772 1146.5,-772 1140.5,-766 1140.5,-760 1140.5,-760 1140.5,-746 1140.5,-746 1140.5,-740 1146.5,-734 1152.5,-734 1152.5,-734 1250.5,-734 1250.5,-734 1256.5,-734 1262.5,-740 1262.5,-746 1262.5,-746 1262.5,-760 1262.5,-760 1262.5,-766 1256.5,-772 1250.5,-772"/>
+<text text-anchor="middle" x="1201.5" y="-749.2" font-family="Arial" font-size="16.00" fill="#111827">Claims
+Inbox</text> </g> <!-- RS --> <g id="node4" class="node">
+<title>
+RS
+</title>
+<path fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5" d="M1280.5,-687C1280.5,-687 1122.5,-687 1122.5,-687 1116.5,-687 1110.5,-681 1110.5,-675 1110.5,-675 1110.5,-661 1110.5,-661 1110.5,-655 1116.5,-649 1122.5,-649 1122.5,-649 1280.5,-649 1280.5,-649 1286.5,-649 1292.5,-655 1292.5,-661 1292.5,-661 1292.5,-675 1292.5,-675 1292.5,-681 1286.5,-687 1280.5,-687"/>
+<text text-anchor="middle" x="1201.5" y="-664.2" font-family="Arial" font-size="16.00" fill="#111827">Reservations
+System</text> </g> <!-- OS --> <g id="node5" class="node">
+<title>
+OS
+</title>
+<path fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5" d="M1295,-602C1295,-602 1108,-602 1108,-602 1102,-602 1096,-596 1096,-590 1096,-590 1096,-576 1096,-576 1096,-570 1102,-564 1108,-564 1108,-564 1295,-564 1295,-564 1301,-564 1307,-570 1307,-576 1307,-576 1307,-590 1307,-590 1307,-596 1301,-602 1295,-602"/>
+<text text-anchor="middle" x="1201.5" y="-579.2" font-family="Arial" font-size="16.00" fill="#111827">Flight
+Operations System</text> </g> <!-- FS --> <g id="node6" class="node">
+<title>
+FS
+</title>
+<path fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5" d="M1262,-517C1262,-517 1141,-517 1141,-517 1135,-517 1129,-511 1129,-505 1129,-505 1129,-491 1129,-491 1129,-485 1135,-479 1141,-479 1141,-479 1262,-479 1262,-479 1268,-479 1274,-485 1274,-491 1274,-491 1274,-505 1274,-505 1274,-511 1268,-517 1262,-517"/>
+<text text-anchor="middle" x="1201.5" y="-494.2" font-family="Arial" font-size="16.00" fill="#111827">Finance
+System</text> </g> <!-- EF --> <g id="node7" class="node">
+<title>
+EF
+</title>
+<path fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5" d="M1273,-432C1273,-432 1130,-432 1130,-432 1124,-432 1118,-426 1118,-420 1118,-420 1118,-388 1118,-388 1118,-382 1124,-376 1130,-376 1130,-376 1273,-376 1273,-376 1279,-376 1285,-382 1285,-388 1285,-388 1285,-420 1285,-420 1285,-426 1279,-432 1273,-432"/>
+<text text-anchor="middle" x="1201.5" y="-409.2" font-family="Arial" font-size="16.00" fill="#111827">External
+Feeds</text>
+<text text-anchor="middle" x="1201.5" y="-391.2" font-family="Arial" font-size="16.00" fill="#111827">Weather
+and ATFM</text> </g> <!-- DS --> <g id="node8" class="node">
+<title>
+DS
+</title>
+<path fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5" d="M1309,-329C1309,-329 1094,-329 1094,-329 1088,-329 1082,-323 1082,-317 1082,-317 1082,-285 1082,-285 1082,-279 1088,-273 1094,-273 1094,-273 1309,-273 1309,-273 1315,-273 1321,-279 1321,-285 1321,-285 1321,-317 1321,-317 1321,-323 1315,-329 1309,-329"/>
+<text text-anchor="middle" x="1201.5" y="-306.2" font-family="Arial" font-size="16.00" fill="#111827">Document
+Sources</text>
+<text text-anchor="middle" x="1201.5" y="-288.2" font-family="Arial" font-size="16.00" fill="#111827">Handbook,
+OCC logs, EU261</text> </g> <!-- PS --> <g id="node9" class="node">
+<title>
+PS
+</title>
+<path fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5" d="M1298.5,-226C1298.5,-226 1104.5,-226 1104.5,-226 1098.5,-226 1092.5,-220 1092.5,-214 1092.5,-214 1092.5,-200 1092.5,-200 1092.5,-194 1098.5,-188 1104.5,-188 1104.5,-188 1298.5,-188 1298.5,-188 1304.5,-188 1310.5,-194 1310.5,-200 1310.5,-200 1310.5,-214 1310.5,-214 1310.5,-220 1304.5,-226 1298.5,-226"/>
+<text text-anchor="middle" x="1201.5" y="-203.2" font-family="Arial" font-size="16.00" fill="#111827">Supplied
+Payment Service</text> </g> <!-- LM --> <g id="node10" class="node">
+<title>
+LM
+</title>
+<path fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5" d="M1296.5,-141C1296.5,-141 1106.5,-141 1106.5,-141 1100.5,-141 1094.5,-135 1094.5,-129 1094.5,-129 1094.5,-97 1094.5,-97 1094.5,-91 1100.5,-85 1106.5,-85 1106.5,-85 1296.5,-85 1296.5,-85 1302.5,-85 1308.5,-91 1308.5,-97 1308.5,-97 1308.5,-129 1308.5,-129 1308.5,-135 1302.5,-141 1296.5,-141"/>
+<text text-anchor="middle" x="1201.5" y="-118.2" font-family="Arial" font-size="16.00" fill="#111827">Language
+Model Provider</text>
+<text text-anchor="middle" x="1201.5" y="-100.2" font-family="Arial" font-size="16.00" fill="#111827">If
+externally hosted</text> </g> <!-- NL --> <g id="node11" class="node">
+<title>
+NL
+</title>
+<path fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5" d="M1294,-38C1294,-38 1109,-38 1109,-38 1103,-38 1097,-32 1097,-26 1097,-26 1097,-12 1097,-12 1097,-6 1103,0 1109,0 1109,0 1294,0 1294,0 1300,0 1306,-6 1306,-12 1306,-12 1306,-26 1306,-26 1306,-32 1300,-38 1294,-38"/>
+<text text-anchor="middle" x="1201.5" y="-15.2" font-family="Arial" font-size="16.00" fill="#111827">Simulated
+Letter Delivery</text> </g> </g>
+</svg>
+</div>
+</div>
+<div class="diagram-hint">
+Scroll horizontally or vertically. Drag the diagram to pan. Use + and −
+to zoom.
+</div>
+</div>
+<h2 id="level-2-container-diagram">6.2 Level 2 — Container Diagram</h2>
+<p>Purpose: show major applications and data stores inside the system
+boundary.</p>
+<p>Containers: Agent Application and SQLite Checkpoint Database.</p>
+<div id="diagram-5" class="diagram-card">
+<div class="diagram-bar">
+<span class="diagram-name">C4 Level 2 — Container diagram</span>
+<div class="controls">
+<button data-act="minus" aria-label="Zoom out">
+−
+</button>
+<output>
+100%
+</output>
+<button data-act="plus" aria-label="Zoom in">
++
+</button>
+<button data-act="fit">
+Fit
+</button>
+<button data-act="reset">
+100%
+</button>
+<button data-act="full">
+Fullscreen
+</button>
+</div>
+</div>
+<div class="viewport" tabindex="0">
+<div class="canvas" data-width="1524" data-height="1248"
+style="width:1524px;height:1248px">
+<svg role="img" aria-label="C4 Level 2 — Container diagram" width="1524px" height="1248px" viewBox="0.00 0.00 1270.08 1040.08" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(23.04 1017.04)">
+<title>
+G
+</title>
+<g id="clust1" class="cluster">
+<title>
+cluster_DELAYDESK
+</title>
+<path fill="transparent" stroke="#64748b" stroke-width="1.4" stroke-dasharray="5,2" d="M408,-784C408,-784 1176.5,-784 1176.5,-784 1182.5,-784 1188.5,-790 1188.5,-796 1188.5,-796 1188.5,-974 1188.5,-974 1188.5,-980 1182.5,-986 1176.5,-986 1176.5,-986 408,-986 408,-986 402,-986 396,-980 396,-974 396,-974 396,-796 396,-796 396,-790 402,-784 408,-784"/>
+<text text-anchor="middle" x="792.25" y="-968.4" font-family="Arial Bold" font-size="17.00">DelayDesk
+System Boundary</text> </g> <!-- CO&#45;&gt;APP -->
+<g id="edge3" class="edge">
+<title>
+CO-&gt;APP
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M131.02,-854C201.91,-854 318.15,-854 411.75,-854"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="411.88,-856.8 419.88,-854 411.88,-851.2 411.88,-856.8"/>
+<text text-anchor="middle" x="275.5" y="-857.6" font-family="Arial" font-size="13.00" fill="#334155">Approve,
+edit, reject or clarify via CLI</text> </g> <!-- APP&#45;&gt;CO -->
+<g id="edge4" class="edge">
+<title>
+APP-&gt;CO
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M419.96,-833.88C399.96,-831.01 386,-829 386,-829 386,-829 165,-829 165,-829 165,-829 153.88,-831.82 139.12,-835.57"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="138.17,-832.92 131.1,-837.6 139.54,-838.35 138.17,-832.92"/>
+<text text-anchor="middle" x="275.5" y="-832.6" font-family="Arial" font-size="13.00" fill="#334155">Requests
+review or clarification</text> </g> <!-- APP&#45;&gt;CI -->
+<g id="edge5" class="edge">
+<title>
+APP-&gt;CI
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M702.22,-822.45C803.3,-799.71 922,-773 922,-773 922,-773 964.3,-763.98 1003.97,-755.51"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="1004.61,-758.24 1011.85,-753.83 1003.45,-752.76 1004.61,-758.24"/>
+<text text-anchor="middle" x="812" y="-816.6" font-family="Arial" font-size="13.00" fill="#334155">Read
+claims</text> </g> <!-- APP&#45;&gt;RS --> <g id="edge6" class="edge">
+<title>
+APP-&gt;RS
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M643.9,-807.87C689.04,-782.45 736,-756 736,-756 736,-756 887.28,-707.82 986.82,-676.13"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="987.72,-678.78 994.49,-673.68 986.02,-673.44 987.72,-678.78"/>
+<text text-anchor="middle" x="812" y="-759.6" font-family="Arial" font-size="13.00" fill="#334155">Query
+reservations</text> </g> <!-- APP&#45;&gt;OS -->
+<g id="edge7" class="edge">
+<title>
+APP-&gt;OS
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M609.09,-808C660.62,-757.65 736,-684 736,-684 736,-684 922,-599 922,-599 922,-599 954.41,-588.41 989.1,-577.08"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="990.26,-579.65 997,-574.5 988.53,-574.32 990.26,-579.65"/>
+<text text-anchor="middle" x="812" y="-687.6" font-family="Arial" font-size="13.00" fill="#334155">Query
+operations</text> </g> <!-- APP&#45;&gt;FS -->
+<g id="edge8" class="edge">
+<title>
+APP-&gt;FS
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M592.51,-807.89C642.41,-732.46 736,-591 736,-591 736,-591 922,-500 922,-500 922,-500 958.09,-488.21 994.86,-476.2"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="995.97,-478.78 1002.71,-473.64 994.23,-473.46 995.97,-478.78"/>
+<text text-anchor="middle" x="812" y="-594.6" font-family="Arial" font-size="13.00" fill="#334155">Query
+payment history</text> </g> <!-- APP&#45;&gt;EF -->
+<g id="edge9" class="edge">
+<title>
+APP-&gt;EF
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M584.21,-807.91C631.12,-710.59 736,-493 736,-493 736,-493 922,-401 922,-401 922,-401 958.9,-390.67 996.09,-380.25"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="997.07,-382.89 1004.02,-378.03 995.56,-377.49 997.07,-382.89"/>
+<text text-anchor="middle" x="812" y="-496.6" font-family="Arial" font-size="13.00" fill="#334155">Read
+external evidence</text> </g> <!-- APP&#45;&gt;DS -->
+<g id="edge10" class="edge">
+<title>
+APP-&gt;DS
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M579.48,-807.79C623.6,-691.14 736,-394 736,-394 736,-394 922,-316 922,-316 922,-316 958.9,-305.67 996.09,-295.25"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="997.07,-297.89 1004.02,-293.03 995.56,-292.49 997.07,-297.89"/>
+<text text-anchor="middle" x="812" y="-397.6" font-family="Arial" font-size="13.00" fill="#334155">Read
+documents</text> </g> <!-- APP&#45;&gt;LM -->
+<g id="edge11" class="edge">
+<title>
+APP-&gt;LM
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M576.69,-807.75C618.63,-675.63 736,-306 736,-306 736,-306 922,-231 922,-231 922,-231 958.9,-220.67 996.09,-210.25"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="997.07,-212.89 1004.02,-208.03 995.56,-207.49 997.07,-212.89"/>
+<text text-anchor="middle" x="812" y="-309.6" font-family="Arial" font-size="13.00" fill="#334155">Model
+inference</text> </g> <!-- APP&#45;&gt;PS -->
+<g id="edge12" class="edge">
+<title>
+APP-&gt;PS
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M574.65,-807.97C614.69,-662.3 736,-221 736,-221 736,-221 922,-146 922,-146 922,-146 958.9,-135.67 996.09,-125.25"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="997.07,-127.89 1004.02,-123.03 995.56,-122.49 997.07,-127.89"/>
+<text text-anchor="middle" x="812" y="-224.6" font-family="Arial" font-size="13.00" fill="#334155">Idempotent
+payment call</text> </g> <!-- APP&#45;&gt;NL -->
+<g id="edge13" class="edge">
+<title>
+APP-&gt;NL
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M573.15,-807.99C611.55,-649.52 736,-136 736,-136 736,-136 922,-61 922,-61 922,-61 958.9,-50.67 996.09,-40.25"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="997.07,-42.89 1004.02,-38.03 995.56,-37.49 997.07,-42.89"/>
+<text text-anchor="middle" x="812" y="-139.6" font-family="Arial" font-size="13.00" fill="#334155">Authorized
+decision letter</text> </g> <!-- APP&#45;&gt;CP -->
+<g id="edge1" class="edge">
+<title>
+APP-&gt;CP
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M702.04,-851.59C722.04,-851.24 736,-851 736,-851 736,-851 888,-851 888,-851 888,-851 929.57,-856.42 973.19,-862.11"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="973.05,-864.92 981.35,-863.18 973.78,-859.36 973.05,-864.92"/>
+<text text-anchor="middle" x="812" y="-854.6" font-family="Arial" font-size="13.00" fill="#334155">Save
+processing state</text> </g> <!-- CP&#45;&gt;APP -->
+<g id="edge2" class="edge">
+<title>
+CP-&gt;APP
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M981.07,-873.65C881.57,-872.17 736,-870 736,-870 736,-870 725.69,-869.05 710.1,-867.62"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="710.26,-864.82 702.04,-866.88 709.75,-870.4 710.26,-864.82"/>
+<text text-anchor="middle" x="812" y="-875.6" font-family="Arial" font-size="13.00" fill="#334155">Restore
+processing state</text> </g> <!-- CO --> <g id="node1" class="node">
+<title>
+CO
+</title>
+<path fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5" d="M119,-873C119,-873 12,-873 12,-873 6,-873 0,-867 0,-861 0,-861 0,-847 0,-847 0,-841 6,-835 12,-835 12,-835 119,-835 119,-835 125,-835 131,-841 131,-847 131,-847 131,-861 131,-861 131,-867 125,-873 119,-873"/>
+<text text-anchor="middle" x="65.5" y="-850.2" font-family="Arial" font-size="16.00" fill="#111827">Claims
+Officer</text> </g> <!-- CI --> <g id="node2" class="node">
+<title>
+CI
+</title>
+<path fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5" d="M1122,-760C1122,-760 1024,-760 1024,-760 1018,-760 1012,-754 1012,-748 1012,-748 1012,-734 1012,-734 1012,-728 1018,-722 1024,-722 1024,-722 1122,-722 1122,-722 1128,-722 1134,-728 1134,-734 1134,-734 1134,-748 1134,-748 1134,-754 1128,-760 1122,-760"/>
+<text text-anchor="middle" x="1073" y="-737.2" font-family="Arial" font-size="16.00" fill="#111827">Claims
+Inbox</text> </g> <!-- RS --> <g id="node3" class="node">
+<title>
+RS
+</title>
+<path fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5" d="M1161.5,-670.48C1161.5,-673.11 1121.83,-675.25 1073,-675.25 1024.17,-675.25 984.5,-673.11 984.5,-670.48 984.5,-670.48 984.5,-627.52 984.5,-627.52 984.5,-624.89 1024.17,-622.75 1073,-622.75 1121.83,-622.75 1161.5,-624.89 1161.5,-627.52 1161.5,-627.52 1161.5,-670.48 1161.5,-670.48"/>
+<path fill="none" stroke="#9ca3af" stroke-width="1.5" d="M1161.5,-670.48C1161.5,-667.84 1121.83,-665.7 1073,-665.7 1024.17,-665.7 984.5,-667.84 984.5,-670.48"/>
+<text text-anchor="middle" x="1073" y="-645.2" font-family="Arial" font-size="16.00" fill="#111827">Reservations
+SQLite</text> </g> <!-- OS --> <g id="node4" class="node">
+<title>
+OS
+</title>
+<path fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5" d="M1154,-571.48C1154,-574.11 1117.69,-576.25 1073,-576.25 1028.31,-576.25 992,-574.11 992,-571.48 992,-571.48 992,-528.52 992,-528.52 992,-525.89 1028.31,-523.75 1073,-523.75 1117.69,-523.75 1154,-525.89 1154,-528.52 1154,-528.52 1154,-571.48 1154,-571.48"/>
+<path fill="none" stroke="#9ca3af" stroke-width="1.5" d="M1154,-571.48C1154,-568.84 1117.69,-566.7 1073,-566.7 1028.31,-566.7 992,-568.84 992,-571.48"/>
+<text text-anchor="middle" x="1073" y="-546.2" font-family="Arial" font-size="16.00" fill="#111827">Operations
+SQLite</text> </g> <!-- FS --> <g id="node5" class="node">
+<title>
+FS
+</title>
+<path fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5" d="M1143,-472.48C1143,-475.11 1111.62,-477.25 1073,-477.25 1034.38,-477.25 1003,-475.11 1003,-472.48 1003,-472.48 1003,-429.52 1003,-429.52 1003,-426.89 1034.38,-424.75 1073,-424.75 1111.62,-424.75 1143,-426.89 1143,-429.52 1143,-429.52 1143,-472.48 1143,-472.48"/>
+<path fill="none" stroke="#9ca3af" stroke-width="1.5" d="M1143,-472.48C1143,-469.84 1111.62,-467.7 1073,-467.7 1034.38,-467.7 1003,-469.84 1003,-472.48"/>
+<text text-anchor="middle" x="1073" y="-447.2" font-family="Arial" font-size="16.00" fill="#111827">Finance
+SQLite</text> </g> <!-- EF --> <g id="node6" class="node">
+<title>
+EF
+</title>
+<path fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5" d="M1164,-378C1164,-378 982,-378 982,-378 976,-378 970,-372 970,-366 970,-366 970,-352 970,-352 970,-346 976,-340 982,-340 982,-340 1164,-340 1164,-340 1170,-340 1176,-346 1176,-352 1176,-352 1176,-366 1176,-366 1176,-372 1170,-378 1164,-378"/>
+<text text-anchor="middle" x="1073" y="-355.2" font-family="Arial" font-size="16.00" fill="#111827">Weather
+and ATFM Data</text> </g> <!-- DS --> <g id="node7" class="node">
+<title>
+DS
+</title>
+<path fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5" d="M1212,-293C1212,-293 934,-293 934,-293 928,-293 922,-287 922,-281 922,-281 922,-267 922,-267 922,-261 928,-255 934,-255 934,-255 1212,-255 1212,-255 1218,-255 1224,-261 1224,-267 1224,-267 1224,-281 1224,-281 1224,-287 1218,-293 1212,-293"/>
+<text text-anchor="middle" x="1073" y="-270.2" font-family="Arial" font-size="16.00" fill="#111827">Handbook
+and Regulatory Documents</text> </g> <!-- LM -->
+<g id="node8" class="node">
+<title>
+LM
+</title>
+<path fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5" d="M1158,-208C1158,-208 988,-208 988,-208 982,-208 976,-202 976,-196 976,-196 976,-182 976,-182 976,-176 982,-170 988,-170 988,-170 1158,-170 1158,-170 1164,-170 1170,-176 1170,-182 1170,-182 1170,-196 1170,-196 1170,-202 1164,-208 1158,-208"/>
+<text text-anchor="middle" x="1073" y="-185.2" font-family="Arial" font-size="16.00" fill="#111827">Small
+Language Model</text> </g> <!-- PS --> <g id="node9" class="node">
+<title>
+PS
+</title>
+<path fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5" d="M1174.5,-123C1174.5,-123 971.5,-123 971.5,-123 965.5,-123 959.5,-117 959.5,-111 959.5,-111 959.5,-97 959.5,-97 959.5,-91 965.5,-85 971.5,-85 971.5,-85 1174.5,-85 1174.5,-85 1180.5,-85 1186.5,-91 1186.5,-97 1186.5,-97 1186.5,-111 1186.5,-111 1186.5,-117 1180.5,-123 1174.5,-123"/>
+<text text-anchor="middle" x="1073" y="-100.2" font-family="Arial" font-size="16.00" fill="#111827">Supplied
+Payment Function</text> </g> <!-- NL --> <g id="node10" class="node">
+<title>
+NL
+</title>
+<path fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5" d="M1199,-38C1199,-38 947,-38 947,-38 941,-38 935,-32 935,-26 935,-26 935,-12 935,-12 935,-6 941,0 947,0 947,0 1199,0 1199,0 1205,0 1211,-6 1211,-12 1211,-12 1211,-26 1211,-26 1211,-32 1205,-38 1199,-38"/>
+<text text-anchor="middle" x="1073" y="-15.2" font-family="Arial" font-size="16.00" fill="#111827">Simulated
+Decision Letter Delivery</text> </g> <!-- APP -->
+<g id="node11" class="node">
+<title>
+APP
+</title>
+<path fill="#dbeafe" stroke="#2563eb" stroke-width="1.5" d="M690,-900C690,-900 432,-900 432,-900 426,-900 420,-894 420,-888 420,-888 420,-820 420,-820 420,-814 426,-808 432,-808 432,-808 690,-808 690,-808 696,-808 702,-814 702,-820 702,-820 702,-888 702,-888 702,-894 696,-900 690,-900"/>
+<text text-anchor="middle" x="561" y="-877.2" font-family="Arial" font-size="16.00" fill="#1e3a8a">Agent
+Application</text>
+<text text-anchor="middle" x="561" y="-859.2" font-family="Arial" font-size="16.00" fill="#1e3a8a">Python
++ LangGraph</text>
+<text text-anchor="middle" x="561" y="-841.2" font-family="Arial" font-size="16.00" fill="#1e3a8a">Claim
+processing, tool execution,</text>
+<text text-anchor="middle" x="561" y="-823.2" font-family="Arial" font-size="16.00" fill="#1e3a8a">approval
+and payment coordination</text> </g> <!-- CP -->
+<g id="node12" class="node">
+<title>
+CP
+</title>
+<path fill="#dcfce7" stroke="#16a34a" stroke-width="1.5" d="M1164.5,-906.5C1164.5,-910.36 1123.49,-913.5 1073,-913.5 1022.51,-913.5 981.5,-910.36 981.5,-906.5 981.5,-906.5 981.5,-843.5 981.5,-843.5 981.5,-839.64 1022.51,-836.5 1073,-836.5 1123.49,-836.5 1164.5,-839.64 1164.5,-843.5 1164.5,-843.5 1164.5,-906.5 1164.5,-906.5"/>
+<path fill="none" stroke="#16a34a" stroke-width="1.5" d="M1164.5,-906.5C1164.5,-902.64 1123.49,-899.5 1073,-899.5 1022.51,-899.5 981.5,-902.64 981.5,-906.5"/>
+<text text-anchor="middle" x="1073" y="-880.2" font-family="Arial" font-size="16.00" fill="#14532d">Checkpoint
+Database</text>
+<text text-anchor="middle" x="1073" y="-862.2" font-family="Arial" font-size="16.00" fill="#14532d">SQLite
+/ SqliteSaver</text> </g> </g>
+</svg>
+</div>
+</div>
+<div class="diagram-hint">
+Scroll horizontally or vertically. Drag the diagram to pan. Use + and −
+to zoom.
+</div>
+</div>
+<p>Supplied datasets, payment function and notification are logical
+dependencies rather than necessarily separately deployed services.</p>
+<h2 id="level-3-logical-component-diagram-additional">6.3 Level 3 —
+Logical Component Diagram (Additional)</h2>
+<p>Purpose: show logical components inside the agent application. This
+is additional to the required Context and Container diagrams.</p>
+<div id="diagram-6" class="diagram-card">
+<div class="diagram-bar">
+<span class="diagram-name">C4 Level 3 — Logical components</span>
+<div class="controls">
+<button data-act="minus" aria-label="Zoom out">
+−
+</button>
+<output>
+100%
+</output>
+<button data-act="plus" aria-label="Zoom in">
++
+</button>
+<button data-act="fit">
+Fit
+</button>
+<button data-act="reset">
+100%
+</button>
+<button data-act="full">
+Fullscreen
+</button>
+</div>
+</div>
+<div class="viewport" tabindex="0">
+<div class="canvas" data-width="2362" data-height="1781"
+style="width:2362px;height:1781px">
+<svg role="img" aria-label="C4 Level 3 — Logical components" width="2362px" height="1781px" viewBox="0.00 0.00 1968.08 1484.08" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(23.04 1461.04)">
+<title>
+G
+</title>
+<g id="clust1" class="cluster">
+<title>
+cluster_APP
+</title>
+<path fill="transparent" stroke="#64748b" stroke-width="1.4" stroke-dasharray="5,2" d="M179,-784C179,-784 1628,-784 1628,-784 1634,-784 1640,-790 1640,-796 1640,-796 1640,-1418 1640,-1418 1640,-1424 1634,-1430 1628,-1430 1628,-1430 179,-1430 179,-1430 173,-1430 167,-1424 167,-1418 167,-1418 167,-796 167,-796 167,-790 173,-784 179,-784"/>
+<text text-anchor="middle" x="903.5" y="-1412.4" font-family="Arial Bold" font-size="17.00">DelayDesk
+Agent Application</text> </g> <!-- IN&#45;&gt;CM -->
+<g id="edge11" class="edge">
+<title>
+IN-&gt;CM
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M122.04,-1053C140.89,-1053 162.16,-1053 182.69,-1053"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="182.82,-1055.8 190.82,-1053 182.82,-1050.2 182.82,-1055.8"/>
+</g> <!-- CM&#45;&gt;AO --> <g id="edge1" class="edge">
+<title>
+CM-&gt;AO
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M360.2,-1053C408.04,-1053 468.04,-1053 516.84,-1053"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="516.89,-1055.8 524.89,-1053 516.89,-1050.2 516.89,-1055.8"/>
+<text text-anchor="middle" x="442.5" y="-1056.6" font-family="Arial" font-size="13.00" fill="#334155">Structured
+claim</text> </g> <!-- AO&#45;&gt;LLM --> <g id="edge12" class="edge">
+<title>
+AO-&gt;LLM
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M621.81,-1026.73C652.18,-966.77 724,-825 724,-825 724,-825 873.09,-786.93 970.54,-762.05"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="619.27,-1025.55 618.15,-1033.95 624.26,-1028.08 619.27,-1025.55"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="971.29,-764.75 978.34,-760.06 969.9,-759.33 971.29,-764.75"/>
+</g> <!-- AO&#45;&gt;EM --> <g id="edge2" class="edge">
+<title>
+AO-&gt;EM
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M698.1,-1041.71C770.53,-1032.59 872.61,-1019.73 948.7,-1010.14"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="697.62,-1038.95 690.03,-1042.73 698.32,-1044.51 697.62,-1038.95"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="949.33,-1012.88 956.91,-1009.11 948.63,-1007.33 949.33,-1012.88"/>
+<text text-anchor="middle" x="823.5" y="-1040.6" font-family="Arial" font-size="13.00" fill="#334155">Gather
+and verify facts</text> </g> <!-- AO&#45;&gt;CT -->
+<g id="edge3" class="edge">
+<title>
+AO-&gt;CT
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M621.38,-1079.65C651.5,-1141.98 724,-1292 724,-1292 724,-1292 872.37,-1322.67 969.84,-1342.81"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="623.76,-1078.14 617.76,-1072.15 618.72,-1080.58 623.76,-1078.14"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="969.53,-1345.61 977.93,-1344.48 970.67,-1340.12 969.53,-1345.61"/>
+<text text-anchor="middle" x="823.5" y="-1335.6" font-family="Arial" font-size="13.00" fill="#334155">Calculate
+numerical facts</text> </g> <!-- AO&#45;&gt;DE -->
+<g id="edge4" class="edge">
+<title>
+AO-&gt;DE
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M649.89,-1029.71C683.03,-1011.06 724,-988 724,-988 724,-988 865.2,-955.38 962.59,-932.88"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="648.13,-1027.49 642.53,-1033.85 650.87,-1032.37 648.13,-1027.49"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="963.24,-935.61 970.4,-931.08 961.98,-930.15 963.24,-935.61"/>
+<text text-anchor="middle" x="823.5" y="-991.6" font-family="Arial" font-size="13.00" fill="#334155">Evaluate
+rules</text> </g> <!-- AO&#45;&gt;HA --> <g id="edge5" class="edge">
+<title>
+AO-&gt;HA
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M662.1,-1075.28C692.29,-1087.82 724,-1101 724,-1101 724,-1101 874.48,-1131.19 971.9,-1150.73"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="662.94,-1072.59 654.48,-1072.11 660.79,-1077.76 662.94,-1072.59"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="971.59,-1153.52 979.98,-1152.35 972.69,-1148.03 971.59,-1153.52"/>
+<text text-anchor="middle" x="823.5" y="-1142.6" font-family="Arial" font-size="13.00" fill="#334155">Approval
+and clarification</text> </g> <!-- AO&#45;&gt;SM -->
+<g id="edge7" class="edge">
+<title>
+AO-&gt;SM
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M634.45,-1077.94C668.5,-1110.66 724,-1164 724,-1164 724,-1164 957,-1210 957,-1210 957,-1210 1185,-1241 1185,-1241 1185,-1241 1262.64,-1243.63 1338.32,-1246.19"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="636.06,-1075.61 628.36,-1072.08 632.18,-1079.64 636.06,-1075.61"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="1338.49,-1249 1346.58,-1246.47 1338.68,-1243.4 1338.49,-1249"/>
+<text text-anchor="middle" x="1054" y="-1239.6" font-family="Arial" font-size="13.00" fill="#334155">Save
+and restore state</text> </g> <!-- AO&#45;&gt;PM -->
+<g id="edge8" class="edge">
+<title>
+AO-&gt;PM
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M619.37,-1034C648.12,-983.71 724,-851 724,-851 724,-851 853.69,-841.54 950.22,-834.5"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="950.51,-837.28 958.28,-833.91 950.1,-831.7 950.51,-837.28"/>
+<text text-anchor="middle" x="823.5" y="-854.6" font-family="Arial" font-size="13.00" fill="#334155">Authorized
+payment</text> </g> <!-- AO&#45;&gt;NT --> <g id="edge10" class="edge">
+<title>
+AO-&gt;NT
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M690.28,-1063.62C709.24,-1066.08 724,-1068 724,-1068 724,-1068 896.01,-1075.32 991.28,-1079.37"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="991.3,-1082.18 999.41,-1079.72 991.53,-1076.58 991.3,-1082.18"/>
+<text text-anchor="middle" x="823.5" y="-1079.6" font-family="Arial" font-size="13.00" fill="#334155">Authorized
+decision and outcome</text> </g> <!-- EM&#45;&gt;RES -->
+<g id="edge13" class="edge">
+<title>
+EM-&gt;RES
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M1098.51,-977.97C1123.91,-966.85 1151,-955 1151,-955 1151,-955 1185,-590 1185,-590 1185,-590 1347,-528 1347,-528 1347,-528 1374.7,-517.83 1404.87,-506.76"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="1406.03,-509.32 1412.58,-503.93 1404.1,-504.06 1406.03,-509.32"/>
+</g> <!-- EM&#45;&gt;OPS --> <g id="edge14" class="edge">
+<title>
+EM-&gt;OPS
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M1098.51,-977.97C1123.91,-966.85 1151,-955 1151,-955 1151,-955 1185,-531 1185,-531 1185,-531 1347,-429 1347,-429 1347,-429 1375.36,-418.59 1405.94,-407.37"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="1407.2,-409.89 1413.75,-404.5 1405.28,-404.63 1407.2,-409.89"/>
+</g> <!-- EM&#45;&gt;FIN --> <g id="edge15" class="edge">
+<title>
+EM-&gt;FIN
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M1098.51,-977.97C1123.91,-966.85 1151,-955 1151,-955 1151,-955 1185,-441 1185,-441 1185,-441 1347,-330 1347,-330 1347,-330 1378.58,-318.41 1411.03,-306.5"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="1412.28,-309.02 1418.83,-303.64 1410.36,-303.76 1412.28,-309.02"/>
+</g> <!-- EM&#45;&gt;EXT --> <g id="edge16" class="edge">
+<title>
+EM-&gt;EXT
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M1098.51,-977.97C1123.91,-966.85 1151,-955 1151,-955 1151,-955 1185,-343 1185,-343 1185,-343 1347,-231 1347,-231 1347,-231 1379.29,-220.84 1412.11,-210.52"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="1413.21,-213.11 1420,-208.03 1411.53,-207.76 1413.21,-213.11"/>
+</g> <!-- EM&#45;&gt;DOC --> <g id="edge17" class="edge">
+<title>
+EM-&gt;DOC
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M1098.51,-977.97C1123.91,-966.85 1151,-955 1151,-955 1151,-955 1185,-621 1185,-621 1185,-621 1280.85,-604.78 1363.37,-590.82"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="1363.89,-593.57 1371.31,-589.48 1362.95,-588.05 1363.89,-593.57"/>
+</g> <!-- DE&#45;&gt;RULES --> <g id="edge18" class="edge">
+<title>
+DE-&gt;RULES
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M1098.51,-892.97C1123.91,-881.85 1151,-870 1151,-870 1151,-870 1185,-245 1185,-245 1185,-245 1347,-146 1347,-146 1347,-146 1379.29,-135.84 1412.11,-125.52"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="1413.21,-128.11 1420,-123.03 1411.53,-122.76 1413.21,-128.11"/>
+</g> <!-- HA&#45;&gt;OFF --> <g id="edge19" class="edge">
+<title>
+HA-&gt;OFF
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M1105.97,-1144.7C1128.94,-1134.65 1151,-1125 1151,-1125 1151,-1125 1347,-773 1347,-773 1347,-773 1376.48,-765.93 1407.74,-758.44"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="1104.71,-1142.19 1098.51,-1147.97 1106.96,-1147.32 1104.71,-1142.19"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="1408.58,-761.12 1415.71,-756.53 1407.27,-755.67 1408.58,-761.12"/>
+</g> <!-- HA&#45;&gt;SM --> <g id="edge6" class="edge">
+<title>
+HA-&gt;SM
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M1128.15,-1181.44C1196.35,-1194.9 1298.83,-1215.13 1375.71,-1230.31"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="1375.62,-1233.15 1384.01,-1231.95 1376.7,-1227.65 1375.62,-1233.15"/>
+<text text-anchor="middle" x="1249" y="-1219.6" font-family="Arial" font-size="13.00" fill="#334155">Pause
+when required</text> </g> <!-- SM&#45;&gt;CP -->
+<g id="edge20" class="edge">
+<title>
+SM-&gt;CP
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M1624.39,-1251C1641.78,-1251 1659.46,-1251 1676.59,-1251"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="1624.35,-1248.2 1616.35,-1251 1624.35,-1253.8 1624.35,-1248.2"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="1676.96,-1253.8 1684.96,-1251 1676.96,-1248.2 1676.96,-1253.8"/>
+</g> <!-- PM&#45;&gt;PAY --> <g id="edge21" class="edge">
+<title>
+PM-&gt;PAY
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M1097.67,-807.89C1123.31,-796.4 1151,-784 1151,-784 1151,-784 1185,-157 1185,-157 1185,-157 1347,-61 1347,-61 1347,-61 1379.29,-50.84 1412.11,-40.52"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="1413.21,-43.11 1420,-38.03 1411.53,-37.76 1413.21,-43.11"/>
+</g> <!-- PM&#45;&gt;AO --> <g id="edge9" class="edge">
+<title>
+PM-&gt;AO
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M995.22,-846.11C960.5,-857.6 923,-870 923,-870 923,-870 724,-918 724,-918 724,-918 663.81,-988.36 630.33,-1027.49"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="627.88,-1026.05 624.8,-1033.94 632.13,-1029.69 627.88,-1026.05"/>
+<text text-anchor="middle" x="823.5" y="-921.6" font-family="Arial" font-size="13.00" fill="#334155">Payment
+outcome</text> </g> <!-- NT&#45;&gt;LETTER -->
+<g id="edge22" class="edge">
+<title>
+NT-&gt;LETTER
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M1098.51,-1062.97C1123.91,-1051.85 1151,-1040 1151,-1040 1151,-1040 1185,-829 1185,-829 1185,-829 1347,-698 1347,-698 1347,-698 1379.29,-687.84 1412.11,-677.52"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="1413.21,-680.11 1420,-675.03 1411.53,-674.76 1413.21,-680.11"/>
+</g> <!-- IN --> <g id="node1" class="node">
+<title>
+IN
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M110,-1072C110,-1072 12,-1072 12,-1072 6,-1072 0,-1066 0,-1060 0,-1060 0,-1046 0,-1046 0,-1040 6,-1034 12,-1034 12,-1034 110,-1034 110,-1034 116,-1034 122,-1040 122,-1046 122,-1046 122,-1060 122,-1060 122,-1066 116,-1072 110,-1072"/>
+<text text-anchor="middle" x="61" y="-1049.2" font-family="Arial" font-size="16.00" fill="#192b42">Claims
+Inbox</text> </g> <!-- OFF --> <g id="node2" class="node">
+<title>
+OFF
+</title>
+<path fill="#f3e8ff" stroke="#9333ea" stroke-width="1.5" d="M1535,-760C1535,-760 1428,-760 1428,-760 1422,-760 1416,-754 1416,-748 1416,-748 1416,-734 1416,-734 1416,-728 1422,-722 1428,-722 1428,-722 1535,-722 1535,-722 1541,-722 1547,-728 1547,-734 1547,-734 1547,-748 1547,-748 1547,-754 1541,-760 1535,-760"/>
+<text text-anchor="middle" x="1481.5" y="-737.2" font-family="Arial" font-size="16.00" fill="#581c87">Claims
+Officer</text> </g> <!-- LLM --> <g id="node3" class="node">
+<title>
+LLM
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M1139,-760C1139,-760 969,-760 969,-760 963,-760 957,-754 957,-748 957,-748 957,-734 957,-734 957,-728 963,-722 969,-722 969,-722 1139,-722 1139,-722 1145,-722 1151,-728 1151,-734 1151,-734 1151,-748 1151,-748 1151,-754 1145,-760 1139,-760"/>
+<text text-anchor="middle" x="1054" y="-737.2" font-family="Arial" font-size="16.00" fill="#192b42">Small
+Language Model</text> </g> <!-- RES --> <g id="node4" class="node">
+<title>
+RES
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M1562,-500.48C1562,-503.11 1525.92,-505.25 1481.5,-505.25 1437.08,-505.25 1401,-503.11 1401,-500.48 1401,-500.48 1401,-457.52 1401,-457.52 1401,-454.89 1437.08,-452.75 1481.5,-452.75 1525.92,-452.75 1562,-454.89 1562,-457.52 1562,-457.52 1562,-500.48 1562,-500.48"/>
+<path fill="none" stroke="#94a3b8" stroke-width="1.5" d="M1562,-500.48C1562,-497.84 1525.92,-495.7 1481.5,-495.7 1437.08,-495.7 1401,-497.84 1401,-500.48"/>
+<text text-anchor="middle" x="1481.5" y="-475.2" font-family="Arial" font-size="16.00" fill="#192b42">Reservations
+Data</text> </g> <!-- OPS --> <g id="node5" class="node">
+<title>
+OPS
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M1554.5,-401.48C1554.5,-404.11 1521.78,-406.25 1481.5,-406.25 1441.22,-406.25 1408.5,-404.11 1408.5,-401.48 1408.5,-401.48 1408.5,-358.52 1408.5,-358.52 1408.5,-355.89 1441.22,-353.75 1481.5,-353.75 1521.78,-353.75 1554.5,-355.89 1554.5,-358.52 1554.5,-358.52 1554.5,-401.48 1554.5,-401.48"/>
+<path fill="none" stroke="#94a3b8" stroke-width="1.5" d="M1554.5,-401.48C1554.5,-398.84 1521.78,-396.7 1481.5,-396.7 1441.22,-396.7 1408.5,-398.84 1408.5,-401.48"/>
+<text text-anchor="middle" x="1481.5" y="-376.2" font-family="Arial" font-size="16.00" fill="#192b42">Operations
+Data</text> </g> <!-- FIN --> <g id="node6" class="node">
+<title>
+FIN
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M1544,-302.48C1544,-305.11 1515.99,-307.25 1481.5,-307.25 1447.01,-307.25 1419,-305.11 1419,-302.48 1419,-302.48 1419,-259.52 1419,-259.52 1419,-256.89 1447.01,-254.75 1481.5,-254.75 1515.99,-254.75 1544,-256.89 1544,-259.52 1544,-259.52 1544,-302.48 1544,-302.48"/>
+<path fill="none" stroke="#94a3b8" stroke-width="1.5" d="M1544,-302.48C1544,-299.84 1515.99,-297.7 1481.5,-297.7 1447.01,-297.7 1419,-299.84 1419,-302.48"/>
+<text text-anchor="middle" x="1481.5" y="-277.2" font-family="Arial" font-size="16.00" fill="#192b42">Finance
+Data</text> </g> <!-- EXT --> <g id="node7" class="node">
+<title>
+EXT
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M1538,-208C1538,-208 1425,-208 1425,-208 1419,-208 1413,-202 1413,-196 1413,-196 1413,-182 1413,-182 1413,-176 1419,-170 1425,-170 1425,-170 1538,-170 1538,-170 1544,-170 1550,-176 1550,-182 1550,-182 1550,-196 1550,-196 1550,-202 1544,-208 1538,-208"/>
+<text text-anchor="middle" x="1481.5" y="-185.2" font-family="Arial" font-size="16.00" fill="#192b42">External
+Feeds</text> </g> <!-- DOC --> <g id="node8" class="node">
+<title>
+DOC
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M1579.5,-590C1579.5,-590 1383.5,-590 1383.5,-590 1377.5,-590 1371.5,-584 1371.5,-578 1371.5,-578 1371.5,-564 1371.5,-564 1371.5,-558 1377.5,-552 1383.5,-552 1383.5,-552 1579.5,-552 1579.5,-552 1585.5,-552 1591.5,-558 1591.5,-564 1591.5,-564 1591.5,-578 1591.5,-578 1591.5,-584 1585.5,-590 1579.5,-590"/>
+<text text-anchor="middle" x="1481.5" y="-567.2" font-family="Arial" font-size="16.00" fill="#192b42">Handbook
+and Documents</text> </g> <!-- RULES --> <g id="node9" class="node">
+<title>
+RULES
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M1592.5,-123C1592.5,-123 1370.5,-123 1370.5,-123 1364.5,-123 1358.5,-117 1358.5,-111 1358.5,-111 1358.5,-97 1358.5,-97 1358.5,-91 1364.5,-85 1370.5,-85 1370.5,-85 1592.5,-85 1592.5,-85 1598.5,-85 1604.5,-91 1604.5,-97 1604.5,-97 1604.5,-111 1604.5,-111 1604.5,-117 1598.5,-123 1592.5,-123"/>
+<text text-anchor="middle" x="1481.5" y="-100.2" font-family="Arial" font-size="16.00" fill="#192b42">Deterministic
+Handbook Rules</text> </g> <!-- CP --> <g id="node10" class="node">
+<title>
+CP
+</title>
+<path fill="#dcfce7" stroke="#16a34a" stroke-width="1.5" d="M1922,-1272.48C1922,-1275.11 1868.89,-1277.25 1803.5,-1277.25 1738.11,-1277.25 1685,-1275.11 1685,-1272.48 1685,-1272.48 1685,-1229.52 1685,-1229.52 1685,-1226.89 1738.11,-1224.75 1803.5,-1224.75 1868.89,-1224.75 1922,-1226.89 1922,-1229.52 1922,-1229.52 1922,-1272.48 1922,-1272.48"/>
+<path fill="none" stroke="#16a34a" stroke-width="1.5" d="M1922,-1272.48C1922,-1269.84 1868.89,-1267.7 1803.5,-1267.7 1738.11,-1267.7 1685,-1269.84 1685,-1272.48"/>
+<text text-anchor="middle" x="1803.5" y="-1247.2" font-family="Arial" font-size="16.00" fill="#14532d">SQLite
+Checkpoint Database</text> </g> <!-- PAY -->
+<g id="node11" class="node">
+<title>
+PAY
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M1578.5,-38C1578.5,-38 1384.5,-38 1384.5,-38 1378.5,-38 1372.5,-32 1372.5,-26 1372.5,-26 1372.5,-12 1372.5,-12 1372.5,-6 1378.5,0 1384.5,0 1384.5,0 1578.5,0 1578.5,0 1584.5,0 1590.5,-6 1590.5,-12 1590.5,-12 1590.5,-26 1590.5,-26 1590.5,-32 1584.5,-38 1578.5,-38"/>
+<text text-anchor="middle" x="1481.5" y="-15.2" font-family="Arial" font-size="16.00" fill="#192b42">Supplied
+Payment Service</text> </g> <!-- LETTER --> <g id="node12" class="node">
+<title>
+LETTER
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M1576,-675C1576,-675 1387,-675 1387,-675 1381,-675 1375,-669 1375,-663 1375,-663 1375,-649 1375,-649 1375,-643 1381,-637 1387,-637 1387,-637 1576,-637 1576,-637 1582,-637 1588,-643 1588,-649 1588,-649 1588,-663 1588,-663 1588,-669 1582,-675 1576,-675"/>
+<text text-anchor="middle" x="1481.5" y="-652.2" font-family="Arial" font-size="16.00" fill="#192b42">Simulated
+Decision Letter</text> </g> <!-- CM --> <g id="node13" class="node">
+<title>
+CM
+</title>
+<path fill="#dbeafe" stroke="#2563eb" stroke-width="1.5" d="M348,-1072C348,-1072 203,-1072 203,-1072 197,-1072 191,-1066 191,-1060 191,-1060 191,-1046 191,-1046 191,-1040 197,-1034 203,-1034 203,-1034 348,-1034 348,-1034 354,-1034 360,-1040 360,-1046 360,-1046 360,-1060 360,-1060 360,-1066 354,-1072 348,-1072"/>
+<text text-anchor="middle" x="275.5" y="-1049.2" font-family="Arial" font-size="16.00" fill="#1e3a8a">Claim
+Management</text> </g> <!-- AO --> <g id="node14" class="node">
+<title>
+AO
+</title>
+<path fill="#2563eb" stroke="#1d4ed8" stroke-width="1.5" d="M678,-1072C678,-1072 537,-1072 537,-1072 531,-1072 525,-1066 525,-1060 525,-1060 525,-1046 525,-1046 525,-1040 531,-1034 537,-1034 537,-1034 678,-1034 678,-1034 684,-1034 690,-1040 690,-1046 690,-1046 690,-1060 690,-1060 690,-1066 684,-1072 678,-1072"/>
+<text text-anchor="middle" x="607.5" y="-1049.2" font-family="Arial" font-size="16.00" fill="#ffffff">Agent
+Orchestrator</text> </g> <!-- EM --> <g id="node15" class="node">
+<title>
+EM
+</title>
+<path fill="#dbeafe" stroke="#2563eb" stroke-width="1.5" d="M1139,-1016C1139,-1016 969,-1016 969,-1016 963,-1016 957,-1010 957,-1004 957,-1004 957,-990 957,-990 957,-984 963,-978 969,-978 969,-978 1139,-978 1139,-978 1145,-978 1151,-984 1151,-990 1151,-990 1151,-1004 1151,-1004 1151,-1010 1145,-1016 1139,-1016"/>
+<text text-anchor="middle" x="1054" y="-993.2" font-family="Arial" font-size="16.00" fill="#1e3a8a">Evidence
+Management</text> </g> <!-- CT --> <g id="node16" class="node">
+<title>
+CT
+</title>
+<path fill="#dbeafe" stroke="#2563eb" stroke-width="1.5" d="M1118,-1379C1118,-1379 990,-1379 990,-1379 984,-1379 978,-1373 978,-1367 978,-1367 978,-1353 978,-1353 978,-1347 984,-1341 990,-1341 990,-1341 1118,-1341 1118,-1341 1124,-1341 1130,-1347 1130,-1353 1130,-1353 1130,-1367 1130,-1367 1130,-1373 1124,-1379 1118,-1379"/>
+<text text-anchor="middle" x="1054" y="-1356.2" font-family="Arial" font-size="16.00" fill="#1e3a8a">Calculation
+Tools</text> </g> <!-- DE --> <g id="node17" class="node">
+<title>
+DE
+</title>
+<path fill="#dbeafe" stroke="#2563eb" stroke-width="1.5" d="M1137,-931C1137,-931 971,-931 971,-931 965,-931 959,-925 959,-919 959,-919 959,-905 959,-905 959,-899 965,-893 971,-893 971,-893 1137,-893 1137,-893 1143,-893 1149,-899 1149,-905 1149,-905 1149,-919 1149,-919 1149,-925 1143,-931 1137,-931"/>
+<text text-anchor="middle" x="1054" y="-908.2" font-family="Arial" font-size="16.00" fill="#1e3a8a">Decision
+Management</text> </g> <!-- HA --> <g id="node18" class="node">
+<title>
+HA
+</title>
+<path fill="#f3e8ff" stroke="#9333ea" stroke-width="1.5" d="M1116,-1186C1116,-1186 992,-1186 992,-1186 986,-1186 980,-1180 980,-1174 980,-1174 980,-1160 980,-1160 980,-1154 986,-1148 992,-1148 992,-1148 1116,-1148 1116,-1148 1122,-1148 1128,-1154 1128,-1160 1128,-1160 1128,-1174 1128,-1174 1128,-1180 1122,-1186 1116,-1186"/>
+<text text-anchor="middle" x="1054" y="-1163.2" font-family="Arial" font-size="16.00" fill="#581c87">Human
+Approval</text> </g> <!-- SM --> <g id="node19" class="node">
+<title>
+SM
+</title>
+<path fill="#dcfce7" stroke="#16a34a" stroke-width="1.5" d="M1604,-1270C1604,-1270 1359,-1270 1359,-1270 1353,-1270 1347,-1264 1347,-1258 1347,-1258 1347,-1244 1347,-1244 1347,-1238 1353,-1232 1359,-1232 1359,-1232 1604,-1232 1604,-1232 1610,-1232 1616,-1238 1616,-1244 1616,-1244 1616,-1258 1616,-1258 1616,-1264 1610,-1270 1604,-1270"/>
+<text text-anchor="middle" x="1481.5" y="-1247.2" font-family="Arial" font-size="16.00" fill="#14532d">State
+and Recovery Management</text> </g> <!-- PM -->
+<g id="node20" class="node">
+<title>
+PM
+</title>
+<path fill="#dcfce7" stroke="#16a34a" stroke-width="1.5" d="M1137.5,-846C1137.5,-846 970.5,-846 970.5,-846 964.5,-846 958.5,-840 958.5,-834 958.5,-834 958.5,-820 958.5,-820 958.5,-814 964.5,-808 970.5,-808 970.5,-808 1137.5,-808 1137.5,-808 1143.5,-808 1149.5,-814 1149.5,-820 1149.5,-820 1149.5,-834 1149.5,-834 1149.5,-840 1143.5,-846 1137.5,-846"/>
+<text text-anchor="middle" x="1054" y="-823.2" font-family="Arial" font-size="16.00" fill="#14532d">Payment
+Management</text> </g> <!-- NT --> <g id="node21" class="node">
+<title>
+NT
+</title>
+<path fill="#dbeafe" stroke="#2563eb" stroke-width="1.5" d="M1096.5,-1101C1096.5,-1101 1011.5,-1101 1011.5,-1101 1005.5,-1101 999.5,-1095 999.5,-1089 999.5,-1089 999.5,-1075 999.5,-1075 999.5,-1069 1005.5,-1063 1011.5,-1063 1011.5,-1063 1096.5,-1063 1096.5,-1063 1102.5,-1063 1108.5,-1069 1108.5,-1075 1108.5,-1075 1108.5,-1089 1108.5,-1089 1108.5,-1095 1102.5,-1101 1096.5,-1101"/>
+<text text-anchor="middle" x="1054" y="-1078.2" font-family="Arial" font-size="16.00" fill="#1e3a8a">Notification</text>
+</g> </g>
+</svg>
+</div>
+</div>
+<div class="diagram-hint">
+Scroll horizontally or vertically. Drag the diagram to pan. Use + and −
+to zoom.
+</div>
+</div>
+<h2 id="architecture-style">6.4 Architecture Style</h2>
+<p>Proposed: modular monolith. Logical components run within one main
+Python agent application, with durable checkpoint storage. Separate
+microservices are unnecessary for the initial scope.</p>
+<h2 id="technology-stack">6.5 Technology Stack</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Layer</th>
+<th>Technology</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Language</td>
+<td>Python</td>
+</tr>
+<tr class="even">
+<td>Agent framework</td>
+<td>LangGraph / LangChain</td>
+</tr>
+<tr class="odd">
+<td>Model</td>
+<td>One small LLM</td>
+</tr>
+<tr class="even">
+<td>Calculations</td>
+<td>Deterministic Python tools</td>
+</tr>
+<tr class="odd">
+<td>Business rules</td>
+<td>Testable Python functions</td>
+</tr>
+<tr class="even">
+<td>State persistence</td>
+<td>SQLite / SqliteSaver</td>
+</tr>
+<tr class="odd">
+<td>Officer interaction</td>
+<td>CLI initially</td>
+</tr>
+<tr class="even">
+<td>Structured data access</td>
+<td>SQLite queries</td>
+</tr>
+<tr class="odd">
+<td>Payment integration</td>
+<td>Supplied payment function</td>
+</tr>
+<tr class="even">
+<td>Evaluation</td>
+<td>Supplied scoring harness</td>
+</tr>
+</tbody>
+</table>
+<h1 id="architecture-decision-records">7. Architecture Decision
+Records</h1>
+<h2 id="adr-01-durable-state-management">ADR-01: Durable State
+Management</h2>
+<ul>
+<li>Status: required.</li>
+<li>Problem: pending approvals must survive restarts.</li>
+<li>Alternatives: in-memory state (simple but lost on shutdown); SQLite
+checkpointing (durable).</li>
+<li>Decision: SqliteSaver.</li>
+<li>Reason: preserve pending approvals and resume claims.</li>
+<li>Trade-off: persistent storage and checkpoint management.</li>
+</ul>
+<h2 id="adr-02-business-rules-and-calculations">ADR-02: Business Rules
+and Calculations</h2>
+<ul>
+<li>Status: proposed for rules; deterministic calculations
+mandatory.</li>
+<li>Problem: incorrect calculations and policy application can cause
+financial errors.</li>
+<li>Alternatives: LLM-based execution (easier initially, less
+predictable); deterministic tools (testable, explicit
+implementation).</li>
+<li>Decision: deterministic tools for calculations and eligibility
+rules.</li>
+<li>Reason: predictable and independently testable.</li>
+<li>Trade-off: business rules require maintenance when policies
+change.</li>
+</ul>
+<h2 id="adr-03-human-approval">ADR-03: Human Approval</h2>
+<ul>
+<li>Status: required.</li>
+<li>Problem: specified payments and refusals require authorization.</li>
+<li>Alternatives: approval for every claim (high workload); none (risks
+unauthorized decisions); conditional.</li>
+<li>Decision: conditional approval based on matrix A1–A4.</li>
+<li>Reason: maintain safety and avoid unnecessary officer workload.</li>
+<li>Trade-off: approval logic, durable waiting and response
+handling.</li>
+</ul>
+<h2 id="adr-04-payment-safety">ADR-04: Payment Safety</h2>
+<ul>
+<li>Status: required.</li>
+<li>Problem: retries and restarts can duplicate payments.</li>
+<li>Alternatives: ordinary payment calls vs idempotent calls.</li>
+<li>Decision: idempotency keys based on claim, passenger and payment
+kind.</li>
+<li>Reason: prevent duplicate payment.</li>
+<li>Trade-off: consistent keys and payment-service enforcement.</li>
+</ul>
+<h2 id="adr-05-application-architecture">ADR-05: Application
+Architecture</h2>
+<ul>
+<li>Status: proposed.</li>
+<li>Problem: multiple logical components must collaborate.</li>
+<li>Alternatives: modular monolith (simpler); microservices (independent
+deployment, extra overhead).</li>
+<li>Decision: modular monolith.</li>
+<li>Reason: appropriate for single-agent scope; simpler
+development/testing.</li>
+<li>Trade-off: independent deployment and scaling require further
+changes.</li>
+</ul>
+<h2 id="adr-06-agent-architecture">ADR-06: Agent Architecture</h2>
+<ul>
+<li>Status: required.</li>
+<li>Problem: investigation needs multiple tools and conditional
+workflow.</li>
+<li>Alternatives: single agent vs multi-agent architecture.</li>
+<li>Decision: one LangGraph-based tool-calling agent.</li>
+<li>Reason: scope alignment and lower coordination complexity.</li>
+<li>Trade-off: one orchestrator coordinates workflow, tools and
+limits.</li>
+</ul>
+<h2 id="adr-07-information-retrieval">ADR-07: Information Retrieval</h2>
+<ul>
+<li>Status: proposed.</li>
+<li>Problem: precise facts are needed across structured and unstructured
+sources.</li>
+<li>Alternatives: vector retrieval for all sources vs source-specific
+retrieval.</li>
+<li>Decision: source-specific lookups and document-reading tools.</li>
+<li>Reason: SQL for structured records; document tools for policies and
+logs.</li>
+<li>Trade-off: maintain different source adapters and retrieval
+tools.</li>
+</ul>
+<h2 id="adr-08-officer-user-interface">ADR-08: Officer User
+Interface</h2>
+<ul>
+<li>Status: proposed.</li>
+<li>Problem: officers must review and respond to pending decisions.</li>
+<li>Alternatives: CLI vs dedicated web interface.</li>
+<li>Decision: CLI initially.</li>
+<li>Reason: prioritize agent behavior, safety and recovery within
+scope.</li>
+<li>Trade-off: less convenient than a dedicated UI; web UI remains a
+stretch goal.</li>
+</ul>
+<h1 id="architecture-review-checklist">8. Architecture Review
+Checklist</h1>
+<h2 id="requirements-1">Requirements</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />Every FR has an owner.</label></li>
+<li><label><input type="checkbox" />Quality requirements
+addressed.</label></li>
+<li><label><input type="checkbox" />Explicit requirements distinguished
+from assumptions.</label></li>
+<li><label><input type="checkbox" />Mandatory requirements separated
+from stretch goals.</label></li>
+</ul>
+<h2 id="workflow-and-safety">Workflow and safety</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />Main workflow complete.</label></li>
+<li><label><input type="checkbox" />Reconciliation and clarification
+paths represented.</label></li>
+<li><label><input type="checkbox" />Approve/edit/reject
+handled.</label></li>
+<li><label><input type="checkbox" />Mandatory authorization
+enforced.</label></li>
+<li><label><input type="checkbox" />Recovery represented.</label></li>
+<li><label><input type="checkbox" />Duplicate payments
+prevented.</label></li>
+<li><label><input type="checkbox" />Payment failures
+handled.</label></li>
+<li><label><input type="checkbox" />Execution limits
+enforced.</label></li>
+</ul>
+<h2 id="architecture-and-decisions">Architecture and decisions</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />Context and container diagrams
+complete.</label></li>
+<li><label><input type="checkbox" />Component responsibility, input and
+output defined.</label></li>
+<li><label><input type="checkbox" />System boundaries
+identified.</label></li>
+<li><label><input type="checkbox" />Technology choices satisfy
+constraints.</label></li>
+<li><label><input type="checkbox" />Architecture compared with tutor’s
+diagram.</label></li>
+<li><label><input type="checkbox" />Significant decisions, alternatives,
+reasons and trade-offs documented.</label></li>
+</ul>
+<h2 id="items-requiring-validation">Items requiring validation</h2>
+<p>Exact handling of officer edits/rejection, unresolved clarification,
+payment failures and retries, exact approval-matrix conditions,
+quantitative performance targets.</p>
+<h2 id="progress-board">Progress Board</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" />Stage 1 — Business
+Problem Analysis</label></li>
+<li><label><input type="checkbox" checked="" />Stage 2 — Functional
+Requirements</label></li>
+<li><label><input type="checkbox" checked="" />Stage 3 — Non-Functional
+Requirements</label></li>
+<li><label><input type="checkbox" checked="" />Stage 4 — Event Storming
+and Workflow</label></li>
+<li><label><input type="checkbox" checked="" />Stage 5 — Components and
+Responsibilities</label></li>
+<li><label><input type="checkbox" checked="" />Stage 6 — C4
+Architecture</label></li>
+<li><label><input type="checkbox" checked="" />Stage 7 — Architecture
+Decision Records</label></li>
+<li><label><input type="checkbox" />Complete final draw.io
+diagrams.</label></li>
+<li><label><input type="checkbox" />Compare with tutor’s
+architecture.</label></li>
+<li><label><input type="checkbox" />Validate against Claims
+Handbook.</label></li>
+<li><label><input type="checkbox" />Correct gaps.</label></li>
+<li><label><input type="checkbox" />Update project progress
+board.</label></li>
+</ul>
+<p>Status: architecture planning covered; final validation pending.</p>
+<h1 id="reusable-architecture-discovery-methodology">Reusable
+Architecture Discovery Methodology</h1>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Stage</th>
+<th>Framework</th>
+<th>Question</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Business Analysis</td>
+<td>Why build it?</td>
+<td>Context and objectives</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>User Story Mapping</td>
+<td>What must it do?</td>
+<td>FRs</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>FURPS+</td>
+<td>How well must it work?</td>
+<td>NFRs and constraints</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Event Storming</td>
+<td>What happens and in what order?</td>
+<td>Workflow and branches</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Event Storming Grouping</td>
+<td>Who owns each responsibility?</td>
+<td>Components</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>C4 Model</td>
+<td>How is it organized?</td>
+<td>Architecture diagrams</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>ADR</td>
+<td>Why this design?</td>
+<td>Decisions</td>
+</tr>
+</tbody>
+</table>
+<h2 id="functional-requirement-discovery">Functional requirement
+discovery</h2>
+<p>Receive inputs; retrieve information; verify it; calculate facts;
+decide outcomes; save state; execute actions. Consider failure
+paths.</p>
+<h2 id="furps-discovery">FURPS+ discovery</h2>
+<p>F: functionality. U: think like a user. R: correctness and failures.
+P: speed and workload. S: test, debug and maintain. +: mandatory
+restrictions.</p>
+<h2 id="workflow-discovery">Workflow discovery</h2>
+<p>Identify trigger, sequence, conditions, branches, failure paths and
+end. Functional groups form the main workflow; individual FRs are
+actions; business rules drive branches; NFRs guide quality and
+recovery.</p>
+<h2 id="component-discovery">Component discovery</h2>
+<p>Group related responsibilities, name each group, identify
+input/work/output, review quality needs, merge overlap, verify ownership
+of all requirements.</p>
+<h2 id="c4-discovery">C4 discovery</h2>
+<p>Context: people and systems. Container: applications and data stores.
+Component: logical responsibilities. Code: classes, interfaces and
+functions.</p>
+<h2 id="adr-discovery">ADR discovery</h2>
+<p>Context, alternatives, decision, rationale and consequences.</p>
+<h2 id="overall-architecture-discovery-flow">Overall Architecture
+Discovery Flow</h2>
+<div id="diagram-7" class="diagram-card">
+<div class="diagram-bar">
+<span class="diagram-name">Overall architecture discovery</span>
+<div class="controls">
+<button data-act="minus" aria-label="Zoom out">
+−
+</button>
+<output>
+100%
+</output>
+<button data-act="plus" aria-label="Zoom in">
++
+</button>
+<button data-act="fit">
+Fit
+</button>
+<button data-act="reset">
+100%
+</button>
+<button data-act="full">
+Fullscreen
+</button>
+</div>
+</div>
+<div class="viewport" tabindex="0">
+<div class="canvas" data-width="506" data-height="1373"
+style="width:506px;height:1373px">
+<svg role="img" aria-label="Overall architecture discovery" width="506px" height="1373px" viewBox="0.00 0.00 422.08 1144.08" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(23.04 1121.04)">
+<title>
+G
+</title>
+<!-- A&#45;&gt;B -->
+<g id="edge1" class="edge">
+<title>
+A-&gt;B
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M188,-1059.88C188,-1043.43 188,-1018.96 188,-1000.35"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="190.8,-1000.26 188,-992.26 185.2,-1000.26 190.8,-1000.26"/>
+</g> <!-- B&#45;&gt;C --> <g id="edge2" class="edge">
+<title>
+B-&gt;C
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M188,-953.88C188,-937.43 188,-912.96 188,-894.35"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="190.8,-894.26 188,-886.26 185.2,-894.26 190.8,-894.26"/>
+</g> <!-- C&#45;&gt;D --> <g id="edge3" class="edge">
+<title>
+C-&gt;D
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M188,-847.88C188,-831.43 188,-806.96 188,-788.35"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="190.8,-788.26 188,-780.26 185.2,-788.26 190.8,-788.26"/>
+</g> <!-- D&#45;&gt;E --> <g id="edge4" class="edge">
+<title>
+D-&gt;E
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M188,-741.88C188,-725.43 188,-700.96 188,-682.35"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="190.8,-682.26 188,-674.26 185.2,-682.26 190.8,-682.26"/>
+</g> <!-- E&#45;&gt;F --> <g id="edge5" class="edge">
+<title>
+E-&gt;F
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M188,-635.88C188,-619.43 188,-594.96 188,-576.35"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="190.8,-576.26 188,-568.26 185.2,-576.26 190.8,-576.26"/>
+</g> <!-- F&#45;&gt;G --> <g id="edge6" class="edge">
+<title>
+F-&gt;G
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M188,-529.88C188,-513.43 188,-488.96 188,-470.35"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="190.8,-470.26 188,-462.26 185.2,-470.26 190.8,-470.26"/>
+</g> <!-- G&#45;&gt;H --> <g id="edge7" class="edge">
+<title>
+G-&gt;H
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M188,-423.88C188,-407.43 188,-382.96 188,-364.35"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="190.8,-364.26 188,-356.26 185.2,-364.26 190.8,-364.26"/>
+</g> <!-- H&#45;&gt;I --> <g id="edge8" class="edge">
+<title>
+H-&gt;I
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M188,-317.88C188,-301.43 188,-276.96 188,-258.35"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="190.8,-258.26 188,-250.26 185.2,-258.26 190.8,-258.26"/>
+</g> <!-- I&#45;&gt;J --> <g id="edge9" class="edge">
+<title>
+I-&gt;J
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M188,-211.88C188,-195.43 188,-170.96 188,-152.35"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="190.8,-152.26 188,-144.26 185.2,-152.26 190.8,-152.26"/>
+</g> <!-- J&#45;&gt;K --> <g id="edge10" class="edge">
+<title>
+J-&gt;K
+</title>
+<path fill="none" stroke="#687f99" stroke-width="1.4" d="M188,-105.88C188,-89.43 188,-64.96 188,-46.35"/>
+<polygon fill="#687f99" stroke="#687f99" stroke-width="1.4" points="190.8,-46.26 188,-38.26 185.2,-46.26 190.8,-46.26"/>
+</g> <!-- A --> <g id="node1" class="node">
+<title>
+A
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M259.5,-1098C259.5,-1098 116.5,-1098 116.5,-1098 110.5,-1098 104.5,-1092 104.5,-1086 104.5,-1086 104.5,-1072 104.5,-1072 104.5,-1066 110.5,-1060 116.5,-1060 116.5,-1060 259.5,-1060 259.5,-1060 265.5,-1060 271.5,-1066 271.5,-1072 271.5,-1072 271.5,-1086 271.5,-1086 271.5,-1092 265.5,-1098 259.5,-1098"/>
+<text text-anchor="middle" x="188" y="-1075.2" font-family="Arial" font-size="16.00" fill="#192b42">Problem
+Statement</text> </g> <!-- B --> <g id="node2" class="node">
+<title>
+B
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M288,-992C288,-992 88,-992 88,-992 82,-992 76,-986 76,-980 76,-980 76,-966 76,-966 76,-960 82,-954 88,-954 88,-954 288,-954 288,-954 294,-954 300,-960 300,-966 300,-966 300,-980 300,-980 300,-986 294,-992 288,-992"/>
+<text text-anchor="middle" x="188" y="-969.2" font-family="Arial" font-size="16.00" fill="#192b42">Business
+Problem Analysis</text> </g> <!-- C --> <g id="node3" class="node">
+<title>
+C
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M364,-886C364,-886 12,-886 12,-886 6,-886 0,-880 0,-874 0,-874 0,-860 0,-860 0,-854 6,-848 12,-848 12,-848 364,-848 364,-848 370,-848 376,-854 376,-860 376,-860 376,-874 376,-874 376,-880 370,-886 364,-886"/>
+<text text-anchor="middle" x="188" y="-863.2" font-family="Arial" font-size="16.00" fill="#192b42">User
+Story Mapping — Functional Requirements</text> </g> <!-- D -->
+<g id="node4" class="node">
+<title>
+D
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M312,-780C312,-780 64,-780 64,-780 58,-780 52,-774 52,-768 52,-768 52,-754 52,-754 52,-748 58,-742 64,-742 64,-742 312,-742 312,-742 318,-742 324,-748 324,-754 324,-754 324,-768 324,-768 324,-774 318,-780 312,-780"/>
+<text text-anchor="middle" x="188" y="-757.2" font-family="Arial" font-size="16.00" fill="#192b42">FURPS+
+— Quality Requirements</text> </g> <!-- E -->
+<g id="node5" class="node">
+<title>
+E
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M291,-674C291,-674 85,-674 85,-674 79,-674 73,-668 73,-662 73,-662 73,-648 73,-648 73,-642 79,-636 85,-636 85,-636 291,-636 291,-636 297,-636 303,-642 303,-648 303,-648 303,-662 303,-662 303,-668 297,-674 291,-674"/>
+<text text-anchor="middle" x="188" y="-651.2" font-family="Arial" font-size="16.00" fill="#192b42">Event
+Storming — Workflow</text> </g> <!-- F --> <g id="node6" class="node">
+<title>
+F
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M276,-568C276,-568 100,-568 100,-568 94,-568 88,-562 88,-556 88,-556 88,-542 88,-542 88,-536 94,-530 100,-530 100,-530 276,-530 276,-530 282,-530 288,-536 288,-542 288,-542 288,-556 288,-556 288,-562 282,-568 276,-568"/>
+<text text-anchor="middle" x="188" y="-545.2" font-family="Arial" font-size="16.00" fill="#192b42">Responsibility
+Grouping</text> </g> <!-- G --> <g id="node7" class="node">
+<title>
+G
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M264,-462C264,-462 112,-462 112,-462 106,-462 100,-456 100,-450 100,-450 100,-436 100,-436 100,-430 106,-424 112,-424 112,-424 264,-424 264,-424 270,-424 276,-430 276,-436 276,-436 276,-450 276,-450 276,-456 270,-462 264,-462"/>
+<text text-anchor="middle" x="188" y="-439.2" font-family="Arial" font-size="16.00" fill="#192b42">Logical
+Components</text> </g> <!-- H --> <g id="node8" class="node">
+<title>
+H
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M320,-356C320,-356 56,-356 56,-356 50,-356 44,-350 44,-344 44,-344 44,-330 44,-330 44,-324 50,-318 56,-318 56,-318 320,-318 320,-318 326,-318 332,-324 332,-330 332,-330 332,-344 332,-344 332,-350 326,-356 320,-356"/>
+<text text-anchor="middle" x="188" y="-333.2" font-family="Arial" font-size="16.00" fill="#192b42">C4
+Context and Container Diagrams</text> </g> <!-- I -->
+<g id="node9" class="node">
+<title>
+I
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M299,-250C299,-250 77,-250 77,-250 71,-250 65,-244 65,-238 65,-238 65,-224 65,-224 65,-218 71,-212 77,-212 77,-212 299,-212 299,-212 305,-212 311,-218 311,-224 311,-224 311,-238 311,-238 311,-244 305,-250 299,-250"/>
+<text text-anchor="middle" x="188" y="-227.2" font-family="Arial" font-size="16.00" fill="#192b42">Architecture
+Decision Records</text> </g> <!-- J --> <g id="node10" class="node">
+<title>
+J
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M262,-144C262,-144 114,-144 114,-144 108,-144 102,-138 102,-132 102,-132 102,-118 102,-118 102,-112 108,-106 114,-106 114,-106 262,-106 262,-106 268,-106 274,-112 274,-118 274,-118 274,-132 274,-132 274,-138 268,-144 262,-144"/>
+<text text-anchor="middle" x="188" y="-121.2" font-family="Arial" font-size="16.00" fill="#192b42">Architecture
+Review</text> </g> <!-- K --> <g id="node11" class="node">
+<title>
+K
+</title>
+<path fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" d="M279.5,-38C279.5,-38 96.5,-38 96.5,-38 90.5,-38 84.5,-32 84.5,-26 84.5,-26 84.5,-12 84.5,-12 84.5,-6 90.5,0 96.5,0 96.5,0 279.5,0 279.5,0 285.5,0 291.5,-6 291.5,-12 291.5,-12 291.5,-26 291.5,-26 291.5,-32 285.5,-38 279.5,-38"/>
+<text text-anchor="middle" x="188" y="-15.2" font-family="Arial" font-size="16.00" fill="#192b42">Implementation
+Planning</text> </g> </g>
+</svg>
+</div>
+</div>
+<div class="diagram-hint">
+Scroll horizontally or vertically. Drag the diagram to pan. Use + and −
+to zoom.
+</div>
+</div>
+<h2 id="permanent-principles">Permanent principles</h2>
+<ul>
+<li>Understand business before selecting technology.</li>
+<li>Identify requirements before selecting components.</li>
+<li>Group responsibilities by common purpose.</li>
+<li>Separate calculation, decision, authorization and execution.</li>
+<li>Distinguish actors, systems, containers and components.</li>
+<li>Do not make assumptions mandatory.</li>
+<li>Do not introduce microservices without justification.</li>
+<li>Trace components to requirements.</li>
+<li>Consider failure, recovery and alternative paths.</li>
+<li>Justify significant decisions.</li>
+<li>Use AI for review, feedback and correction.</li>
+</ul>
+<h2 id="architecture-qualifications">Architecture qualifications</h2>
+<p>The modular monolith, nine logical components, CLI and
+source-specific retrieval are proposed choices. Some quality
+requirements are derived recommendations. The diagrams are conceptual
+proposals, not evidence of implementation or testing. Validate business
+rules and unresolved workflow details before implementation.</p>
+</main><script>
+document.querySelectorAll('.diagram-card').forEach(card=>{
+ const vp=card.querySelector('.viewport'), canvas=card.querySelector('.canvas'), out=card.querySelector('output'), full=card.querySelector('[data-act=full]');
+ const w=+canvas.dataset.width,h=+canvas.dataset.height;let scale=1;
+ function resize(s,center=true){const cx=(vp.scrollLeft+vp.clientWidth/2)/scale,cy=(vp.scrollTop+vp.clientHeight/2)/scale;scale=Math.max(.08,Math.min(4,s));canvas.style.width=Math.round(w*scale)+'px';canvas.style.height=Math.round(h*scale)+'px';out.textContent=Math.round(scale*100)+'%';if(center){vp.scrollLeft=cx*scale-vp.clientWidth/2;vp.scrollTop=cy*scale-vp.clientHeight/2}}
+ function fit(){resize(Math.min((vp.clientWidth-18)/w,(vp.clientHeight-18)/h,1),false);vp.scrollTo(0,0);}
+ card.querySelectorAll('[data-act]').forEach(btn=>btn.addEventListener('click',async ()=>{
+   switch(btn.dataset.act){
+    case 'plus':resize(scale*1.25);break;case 'minus':resize(scale/1.25);break;case 'fit':fit();break;
+    case 'reset':resize(1,false);vp.scrollTo(0,0);break;
+    case 'full':
+      if(document.fullscreenElement===card){await document.exitFullscreen()}
+      else if(card.classList.contains('expanded')){card.classList.remove('expanded');full.textContent='Fullscreen'}
+      else{try{await card.requestFullscreen()}catch(e){card.classList.add('expanded');full.textContent='Exit fullscreen'}}
+      break;
+   }
+ }));
+ document.addEventListener('fullscreenchange',()=>{full.textContent=document.fullscreenElement===card?'Exit fullscreen':'Fullscreen'});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&card.classList.contains('expanded')){card.classList.remove('expanded');full.textContent='Fullscreen'}});
+ let drag=null;
+ vp.addEventListener('pointerdown',e=>{if(e.button!==0||e.pointerType==='touch'||(e.offsetX>vp.clientWidth && e.target===vp))return;drag={x:e.clientX,y:e.clientY,l:vp.scrollLeft,t:vp.scrollTop};vp.setPointerCapture(e.pointerId);vp.classList.add('dragging')});
+ vp.addEventListener('pointermove',e=>{if(drag){vp.scrollLeft=drag.l-(e.clientX-drag.x);vp.scrollTop=drag.t-(e.clientY-drag.y)}});
+ const stop=()=>{drag=null;vp.classList.remove('dragging')};vp.addEventListener('pointerup',stop);vp.addEventListener('pointercancel',stop);vp.addEventListener('lostpointercapture',stop);
+ vp.addEventListener('keydown',e=>{if(e.key==='+'||e.key==='='){resize(scale*1.25);e.preventDefault()}else if(e.key==='-'){resize(scale/1.25);e.preventDefault()}else if(e.key==='0'){resize(1,false);e.preventDefault()}});
+ resize(1,false);
+});
+document.getElementById('jump').addEventListener('change',e=>{if(e.target.value)document.getElementById(e.target.value).scrollIntoView({behavior:'smooth',block:'start'})});
+</script></body></html>
